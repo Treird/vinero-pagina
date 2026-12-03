@@ -1,46 +1,68 @@
-# Scopone · Montalcino — sitio web (versión base)
+# Scopone · Montalcino — sitio web (prototipo)
 
-Prototipo de la web de la bodega Scopone (Montalcino). HTML, CSS y JavaScript sin dependencias ni compilación.
+Prototipo de la web de la bodega Scopone (Montalcino). HTML, CSS y JavaScript sin dependencias
+de compilación: se publica tal cual en GitHub Pages.
 
-## Páginas
+Ver en línea: https://treird.github.io/vinero-pagina/
+
+## Idiomas y URLs
+Cada idioma tiene sus propias páginas, para que Google las indexe por separado:
+
+```
+/it/   italiano (principal)      /es/   español      /en/   English
+```
+
+La raíz (`index.html`) redirige a `/it/`, o al idioma que el visitante eligió antes.
+`?p=brunello-2018` en la raíz abre esa página directamente (lo usa el QR de la contraetiqueta).
+
+## Páginas (en cada idioma)
 | Archivo | Sección |
 |---|---|
-| `index.html` | Inicio: hero con emblema 3D, la finca, historia, viñedos, vinos, visitas, diario |
+| `index.html` | Portada: fotos que se funden, emblema 3D, tres horizontes, Brunello destacado, mapa, club, diario |
 | `historia.html` | Territorio, origen del nombre, historia y equipo |
-| `vinedos.html` | Viñedos y parcelas, método de bodega |
-| `vinos.html` | Fichas de cada vino con compra |
-| `hospitalidad.html` | Visitas y catas, formulario de solicitud |
+| `vinedos.html` | Viñedos, mapa interactivo de parcelas, el año en la viña, método |
+| `vinos.html` | Fichas con botella giratoria (contraetiqueta con QR), perfil de cata y maridajes |
+| `brunello-2018.html` | Historia de la primera añada, contada con scroll |
+| `hospitalidad.html` | Reserva de visitas con calendario, horas y pago (simulado) |
+| `club.html` | Club "Amici di Scopone" con niveles e inscripción |
 | `diario.html` | Noticias, eventos y prensa |
-| `tienda.html` | Tienda con carrito |
-| `checkout.html` | Datos de envío y confirmación del pedido |
-| `pedido.html` | Seguimiento del pedido por código |
-| `contacto.html` | Contacto, mapa y envíos |
+| `tienda.html`, `checkout.html`, `pedido.html` | Tienda, compra y seguimiento de pedidos |
+| `contacto.html` | Contacto, mapa real con enlace a Google Maps, envíos |
+| `cookie.html` | Política de cookies y privacidad (borrador) |
+| `creditos.html` | Autores y licencias de las fotos |
 
 ## Estructura
 ```
-css/style.css     estilos; paleta de día y de noche en variables al inicio
-js/i18n.js        todos los textos en italiano (principal), español e inglés
-js/data.js        catálogo de vinos y precios (con traducciones)
-js/theme.js       modo día / noche y sus animaciones (uvas y destello lunar)
-js/main.js        idiomas, cabecera, menú móvil, emblema 3D, botellas SVG, carrito, aviso de edad
-js/orders.js      checkout y seguimiento de pedidos
-assets/img/       fotografías
+css/style.css       base, temas día/noche, móvil
+css/features.css    funciones nuevas (Bodoni, papel y oro, transiciones, mapa, reservas, club, cookies…)
+js/i18n.js          todos los textos en it / es / en
+js/data.js          vinos, precios, maridajes, experiencias y coordenadas
+js/qr.js            códigos QR de cada vino (generados)
+js/theme.js         día/noche: lluvia de uvas, destello lunar, automático según la hora de Montalcino
+js/main.js          cabecera, menú, carrito, botella giratoria, botella al carrito, transiciones
+js/consent.js       aviso de cookies por categorías (pautas del Garante)
+js/weather.js       hora y tiempo en Montalcino (Open-Meteo, solo con consentimiento)
+js/map.js           mapa OpenStreetMap con Leaflet (solo con consentimiento)
+js/booking.js       calendario de reservas
+js/parcels.js       mapa de parcelas
+js/club.js          inscripción al club
+assets/fonts/       Bodoni Moda, Hanken Grotesk, Great Vibes (OFL), alojadas en la web
+assets/img/         fotos de Wikimedia Commons con licencia libre (ver creditos.html)
+assets/vendor/      Leaflet 1.9.4
+sw.js, manifest     app instalable y funcionamiento sin conexión
 ```
 
-## Idiomas
-El italiano es el idioma por defecto. El visitante puede cambiar a español o inglés desde la
-cabecera (escritorio), el menú (móvil) o el aviso de edad; la elección se recuerda.
-Para editar un texto, busca su clave en `js/i18n.js` y cambia `it`, `es` o `en`.
-
-## Modo día / noche
-Botón de luna/sol en la cabecera. A noche: destello lunar que apaga la página. A día: lluvia
-lenta de uvas que cambian de color y tiñen la página a su paso. Si el visitante tiene activado
-"reducir movimiento", el cambio es instantáneo.
-
 ## Pendiente para la versión final
-- Confirmar con la bodega referencias, añadas y precios (solo el Brunello 2018 está confirmado).
-- Fotografías en alta resolución y logo original en vectorial (SVG).
-- Backend para pedidos reales: pago (Stripe/PayPal), emails y panel para que la bodega cambie el estado de los envíos. Ahora los pedidos se guardan en el navegador.
+- Sustituir las fotos de archivo por fotos de la finca (y quitar los créditos que ya no se usen).
+- Confirmar con la bodega precios, añada del Rosso, uvas del Rimani, perfiles de cata, plano real de parcelas,
+  precios de visitas y niveles del club.
+- Backend real: pagos (Stripe/PayPal), emails, panel para la bodega (pedidos, reservas, socios).
+- Venta de vino a otros países de la UE: impuestos especiales (accise) del destino y verificación de edad en la entrega.
+- Revisión legal de la política de cookies y privacidad.
 - Quitar `noindex` al publicar en el dominio definitivo.
 
 Diseño y desarrollo: HUEZCORP.
+
+## Editar textos
+Los textos de las páginas están en `tools/strings.py` y `tools/strings2.py` (clave: italiano, español, inglés).
+Después de editarlos, ejecuta `python3 tools/build.py` para regenerar las tres versiones y `js/i18n.js`.

@@ -1,0 +1,376 @@
+/* =========================================================
+   SCOPONE — funciones modernas
+   Bodoni, papel y oro · transiciones entre páginas · scroll ·
+   mapa · parcelas · calendario de la viña · historia del Brunello ·
+   reservas · club · cookies · botella giratoria
+   ========================================================= */
+
+:root {
+  --gold: linear-gradient(115deg, #8C6A2F 0%, #D9BC76 30%, #F3DFA2 45%, #B08A3E 62%, #E8CF8A 100%);
+  --gold-solid: #B8964F;
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="night"] { --gold-solid: #D2B36E; }
+
+/* ---------- Tipografía Bodoni ---------- */
+h1, h2, .intro__statement { letter-spacing: -.005em; font-optical-sizing: auto; }
+h1 { font-weight: 400; }
+h3, h4 { font-weight: 500; }
+.hero__name { font-weight: 400; letter-spacing: .16em; margin-right: -.16em; }
+.hero__place { font-family: var(--f-display); font-style: italic; letter-spacing: .3em; margin-right: -.3em; text-transform: none; }
+.brand__name { font-weight: 500; letter-spacing: .28em; }
+.facts dt { font-weight: 400; }
+.kicker { font-size: .95rem; font-family: var(--f-display); font-style: italic; margin: 0 0 .6rem; color: var(--accent); }
+.small { font-size: .85rem; }
+
+/* ---------- Papel y oro ---------- */
+.paper, body.has-hero .section:first-of-type { background-image: var(--paper-grain); }
+.section--alt, .summary, .notice { background-image: var(--paper-grain); }
+[data-theme="night"] .paper, [data-theme="night"] .section--alt { background-blend-mode: soft-light; }
+.gold {
+  background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.btn--gold { background: var(--gold); border: 0; color: #2A1B12; background-size: 160% 100%; transition: background-position .6s ease; }
+.btn--gold:hover { background-position: 100% 0; color: #2A1B12; }
+.tag--gold { border-color: var(--gold-solid); color: var(--gold-solid); }
+.price--gold { color: var(--gold-solid); }
+.emblem3d__layer { background: linear-gradient(160deg, #C9A666, #7A5A2E 55%, #4B3223); }
+.emblem3d__face { box-shadow: inset 0 0 0 3px #C2A15F, inset 0 0 0 5px #F6EFE7, inset 0 2px 6px rgba(255,255,255,.9), inset 0 -8px 18px rgba(107,71,48,.25); }
+
+/* ---------- Transiciones entre páginas (View Transitions entre documentos) ---------- */
+@view-transition { navigation: auto; }
+.site-header { view-transition-name: site-header; }
+html.vt-theme .site-header { view-transition-name: none; }
+::view-transition-old(root) { animation: 320ms cubic-bezier(.4,0,.2,1) both vt-out; }
+::view-transition-new(root) { animation: 520ms 80ms cubic-bezier(.2,.7,.2,1) both vt-in; }
+::view-transition-group(bottle-hero) { animation-duration: 700ms; animation-timing-function: cubic-bezier(.3,.7,.2,1); }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- Portada: fotos que se funden ---------- */
+.hero__slide { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 2.6s ease; }
+.hero__slide.is-active { opacity: 1; }
+.hero__slide img { width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 50%; }
+.hero__slide.is-active img { animation: kenburns 16s ease-out both; }
+@keyframes kenburns { from { transform: scale(1.14) translate3d(1.5%, 1%, 0); } to { transform: scale(1.02) translate3d(0, 0, 0); } }
+
+.wx-chip { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; margin: 1rem 0 0; min-height: 1.5em; }
+.wx-chip svg { width: 18px; height: 18px; flex-shrink: 0; }
+.wx-chip:empty { display: none; }
+.wx-chip--hero { position: absolute; left: var(--gutter); bottom: 1.5rem; margin: 0; color: #EFE7DE; padding: .4rem .8rem; border-radius: 999px; background: rgba(20,13,8,.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+
+/* ---------- Tres horizontes ---------- */
+.horizons { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: clamp(1rem, 2.5vw, 2rem); align-items: end; }
+.horizon { margin: 0; }
+.horizon img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); }
+.horizon--tall img { aspect-ratio: 3 / 4.6; }
+.horizon figcaption { font-family: var(--f-display); font-style: italic; font-size: var(--s1); color: var(--heading); margin-top: .7rem; }
+
+/* ---------- Pareja de fotos superpuestas ---------- */
+.duo { position: relative; padding: 0 12% 14% 0; }
+.duo--right { padding: 0 0 14% 12%; }
+.duo__main img { aspect-ratio: 4 / 5; }
+.duo__small { position: absolute; right: 0; bottom: 0; width: 44%; border: 8px solid var(--bg); border-radius: calc(var(--radius) + 4px); box-shadow: 0 24px 50px -20px var(--shadow); }
+.duo--right .duo__small { right: auto; left: 0; }
+.duo__small img { aspect-ratio: 1 / 1; }
+
+/* ---------- Brunello 2018 destacado ---------- */
+.feature-b18 { position: relative; isolation: isolate; color: #EADFD2; background: #241710; padding-block: clamp(4rem, 10vw, 8rem); overflow: hidden; }
+.feature-b18__media { position: absolute; inset: 0; z-index: -1; }
+.feature-b18__media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.35) saturate(.7); }
+.feature-b18__inner { display: grid; grid-template-columns: .6fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+.feature-b18__bottle svg { height: min(62vh, 520px); width: auto; margin-inline: auto; filter: drop-shadow(0 40px 40px rgba(0,0,0,.55)); }
+.feature-b18 h2 { color: #FBFAF8; font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.feature-b18 .lead { color: #EADFD2; }
+
+/* ---------- Tarjeta de mapa ---------- */
+.map-card { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.map-card__link { display: block; position: relative; color: inherit; }
+.map-card__canvas { position: relative; aspect-ratio: 16 / 11; background: var(--bg-alt); }
+.map-card--big .map-card__canvas { aspect-ratio: 4 / 3.4; }
+.map-card__static { position: absolute; inset: 0; width: 100%; height: 100%; }
+.map-card__leaflet { position: absolute; inset: 0; pointer-events: none; filter: var(--map-filter); }
+.map-card.is-live .map-card__static { opacity: 0; }
+.map-card__pin { position: absolute; left: 50%; top: 50%; width: 34px; height: 56px; transform: translate(-50%, -100%); filter: drop-shadow(0 8px 10px rgba(0,0,0,.35)); z-index: 500; transition: transform .3s; }
+.map-card__pin::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 6px rgba(107,71,48,.25); }
+.map-card__link:hover .map-card__pin { transform: translate(-50%, -112%); }
+.map-card__bar { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; padding: 1rem 1.1rem; border-top: 1px solid var(--line); }
+.map-card__bar strong { display: block; font-family: var(--f-display); font-size: 1.15rem; color: var(--heading); }
+.map-card__bar span { font-size: .85rem; color: var(--muted); }
+.map-card__consent { position: absolute; left: 1rem; right: 1rem; top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; padding: .7rem .9rem; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); font-size: .85rem; z-index: 600; }
+.map-card__consent p { margin: 0; }
+.map-card__consent[hidden] { display: none; }
+.btn--sm { min-height: 40px; padding: .5rem 1rem; font-size: .85rem; }
+.leaflet-container { background: var(--bg-alt); font: inherit; }
+.leaflet-control-attribution { font-size: 10px !important; }
+
+/* ---------- Mapa de parcelas ---------- */
+.parcels { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.parcels__map { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--bg); }
+.parcels__svg { width: 100%; height: auto; font-family: var(--f-body); }
+.woods-bg { opacity: .9; }
+.woods-dot { fill: #8E9A6A; opacity: .45; }
+[data-theme="night"] .woods-dot { fill: #4D563C; }
+.clearing { fill: var(--bg); stroke: var(--line); }
+.contours path { fill: none; stroke: var(--line); stroke-dasharray: 3 5; }
+.track { fill: none; stroke: #D8C7AE; stroke-width: 6; stroke-linecap: round; }
+[data-theme="night"] .track { stroke: #4A3A2C; }
+.parcel { cursor: pointer; outline: none; }
+.parcel path { stroke: var(--bg); stroke-width: 3; transition: filter .2s, transform .2s; }
+.parcel--sg path { fill: #9C6B4A; }
+.parcel--int path { fill: #C4A27A; }
+[data-theme="night"] .parcel--sg path { fill: #7A4E36; }
+[data-theme="night"] .parcel--int path { fill: #8C7354; }
+.parcel text { fill: #FBFAF8; font-size: 15px; font-family: var(--f-display); pointer-events: none; }
+.parcel .parcel__ha { font-family: var(--f-body); font-size: 11px; opacity: .85; }
+.parcel:hover path, .parcel:focus-visible path { filter: brightness(1.12); }
+.parcel.is-active path { fill: var(--accent-hover); stroke: var(--gold-solid); stroke-width: 4; }
+[data-theme="night"] .parcel.is-active path { fill: #C9A57F; }
+[data-theme="night"] .parcel.is-active text { fill: #15100C; }
+.parcel:focus-visible path { stroke: var(--accent-soft); stroke-width: 5; }
+.cellar rect, .cellar path { fill: var(--heading); stroke: var(--heading); }
+.cellar text, .woods-label, .dir text, .compass text { fill: var(--muted); font-size: 13px; }
+.compass circle { fill: var(--bg); stroke: var(--line); }
+.compass path { fill: var(--accent); }
+.dir path { stroke: var(--muted); fill: none; stroke-width: 1.5; }
+.parcels__panel { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.5rem; position: sticky; top: calc(var(--header-h) + 1rem); }
+.parcels__panel h3 { font-size: var(--s2); margin-bottom: .2rem; }
+.parcels__note { font-size: .8rem; color: var(--muted); margin: 1.25rem 0 0; }
+.legend { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: .5rem; font-size: .9rem; }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: .55rem; vertical-align: -2px; }
+.sw--sg { background: #9C6B4A; } .sw--int { background: #C4A27A; }
+
+/* ---------- El año en la viña (desliza en horizontal) ---------- */
+.year__track {
+  list-style: none; margin: 0; padding: .25rem max(var(--gutter), calc((100% - var(--wrap)) / 2)) 1.5rem;
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(260px, 30vw, 340px); gap: 1.25rem;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: max(var(--gutter), calc((100% - var(--wrap)) / 2));
+  scrollbar-width: thin; scrollbar-color: var(--accent-soft) transparent; overscroll-behavior-x: contain;
+}
+.year__card { scroll-snap-align: start; background: var(--bg-alt); border-radius: var(--radius); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.year__card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.year__card > div { padding: 1.1rem 1.2rem 1.4rem; }
+.year__month { font-size: .82rem; color: var(--accent); font-weight: 600; }
+.year__card h3 { font-size: var(--s1); margin: .3rem 0 .4rem; }
+.year__card p { margin: 0; font-size: .95rem; color: var(--muted); }
+.figure--sticky { position: sticky; top: calc(var(--header-h) + 1.5rem); }
+
+/* ---------- Fichas: botella giratoria, perfil, maridajes ---------- */
+.wine-detail__media { display: grid; gap: .6rem; justify-items: center; }
+.wine-card__stage--360 { width: 100%; touch-action: pan-y; }
+.b360 { height: 90%; display: grid; place-items: end center; cursor: grab; position: relative; outline: none; }
+.b360.is-dragging { cursor: grabbing; }
+.b360 svg { height: 100%; width: auto; }
+.b360:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 6px; border-radius: 8px; }
+.b360__hint { font-size: .8rem; color: var(--muted); margin: 0; display: flex; gap: .4rem; align-items: center; }
+.b360__hint::before { content: "↔"; }
+.profile, .pairs { margin: 1.5rem 0; }
+.profile h3, .pairs h3 { font-size: 1.05rem; margin-bottom: .7rem; }
+.profile__row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 1rem; font-size: .92rem; margin-bottom: .45rem; }
+.profile__bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.profile__bar i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--accent); border-radius: inherit; transform-origin: left; }
+.pairs ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .75rem; }
+.pairs li { display: flex; align-items: center; gap: .6rem; padding: .35rem .9rem .35rem .35rem; border: 1px solid var(--line); border-radius: 999px; font-size: .9rem; }
+.pairs img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.pairs__dot { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-alt); position: relative; }
+.pairs__dot::after { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--accent-soft); }
+
+.fly-ghost { position: fixed; z-index: 400; pointer-events: none; }
+
+/* ---------- Historia del Brunello 2018 ---------- */
+.story-hero { position: relative; min-height: 100svh; display: grid; align-items: end; color: #FBFAF8; isolation: isolate; padding: calc(var(--header-h) + 3rem) 0 4rem; }
+.story-hero__media { position: absolute; inset: 0; z-index: -1; }
+.story-hero__media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.55); }
+.story-hero h1 { color: #FBFAF8; font-size: clamp(2.6rem, 8vw, 6.5rem); max-width: 12ch; line-height: 1.02; }
+.story-hero .crumbs, .story-hero .crumbs a { color: #EADFD2; }
+.story-timeline { list-style: none; padding: 0; margin: 2rem 0 0; display: flex; gap: clamp(1rem, 4vw, 3.5rem); flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,.35); padding-top: 1.2rem; }
+.story-timeline b { display: block; font-family: var(--f-display); font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 400; }
+.story-timeline span { font-size: .85rem; color: #EADFD2; }
+.story-hero__scroll { margin: 2.5rem 0 0; font-size: .85rem; color: #EADFD2; }
+.story__chapter { position: relative; min-height: 170vh; }
+.story__media { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.story__media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.82); }
+.story__text { position: relative; margin-top: -62vh; padding-bottom: 18vh; }
+.story__card { max-width: 30rem; background: var(--bg); background-image: var(--paper-grain); padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: var(--radius); box-shadow: 0 30px 60px -25px rgba(0,0,0,.5); }
+.story__chapter:nth-child(even) .story__card { margin-left: auto; }
+.story__card p { margin: 0; }
+.story__num { display: inline-block; font-family: var(--f-display); font-style: italic; font-size: 1.1rem; color: var(--gold-solid); margin-bottom: .4rem; }
+.qr-card { display: flex; align-items: end; justify-content: center; gap: 2rem; }
+.qr-card__code { width: 150px; padding: 12px; background: #fff; border-radius: 6px; box-shadow: 0 20px 40px -20px var(--shadow); }
+.qr-card .feature-b18__bottle svg { height: 360px; filter: drop-shadow(0 24px 30px rgba(0,0,0,.3)); }
+
+/* ---------- Reservas ---------- */
+.booking__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1.15fr 1fr; gap: 2rem clamp(2rem, 4vw, 3.5rem); }
+.booking__step:first-child { grid-column: 1 / -1; }
+.booking__step h3 { display: flex; align-items: center; gap: .7rem; font-size: var(--s1); margin-bottom: 1rem; }
+.booking__step h3 span { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 .85rem/1 var(--f-body); background: var(--accent); color: var(--on-accent); }
+.exp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.exp { position: relative; display: grid; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--bg); transition: border-color .2s, box-shadow .2s; }
+.exp input { position: absolute; opacity: 0; }
+.exp img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.exp__body { padding: .9rem 1rem 1.1rem; display: grid; gap: .3rem; }
+.exp__body b { font-family: var(--f-display); font-weight: 500; font-size: 1.15rem; color: var(--heading); }
+.exp__body small { color: var(--muted); font-size: .88rem; }
+.exp__body em { font-style: normal; font-size: .85rem; color: var(--accent); font-weight: 600; }
+.exp:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.exp:has(input:focus-visible) { outline: 2px solid var(--accent-soft); outline-offset: 3px; }
+.cal { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.cal__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .6rem; text-transform: capitalize; }
+.cal__head strong { font-family: var(--f-display); font-weight: 500; font-size: 1.15rem; }
+.cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal__grid--wk span { text-align: center; font-size: .75rem; color: var(--muted); padding: .3rem 0; text-transform: uppercase; }
+.cal__day { aspect-ratio: 1; min-height: 40px; border: 1px solid transparent; border-radius: 6px; background: var(--bg-alt); color: var(--text); font: inherit; font-size: .92rem; cursor: pointer; }
+.cal__day:hover:not(:disabled) { border-color: var(--accent); }
+.cal__day:disabled { background: none; color: var(--line); cursor: default; }
+.cal__day.is-full { text-decoration: line-through; color: var(--muted); opacity: .6; }
+.cal__day.is-selected { background: var(--accent); color: var(--on-accent); }
+.slots__date { font-family: var(--f-display); font-size: 1.15rem; color: var(--heading); text-transform: capitalize; margin: 0 0 .8rem; }
+.slots__list { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+.slot { min-height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); font: inherit; color: var(--text); cursor: pointer; }
+.slot:hover:not(:disabled) { border-color: var(--accent); }
+.slot.is-selected { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.slot:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.slot small { display: block; font-size: .72rem; }
+.booking__total { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; padding: 1rem 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.booking__total span { color: var(--muted); font-size: .92rem; }
+.booking__total strong { font-family: var(--f-display); font-size: var(--s2); font-weight: 400; color: var(--heading); }
+.notice--ok { border-left-color: #6E8B4A; }
+
+/* ---------- Club ---------- */
+.how { list-style: none; padding: 0; margin: 0 0 3rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+.how li { display: flex; gap: 1rem; align-items: baseline; }
+.how span { font-family: var(--f-display); font-size: var(--s3); color: var(--gold-solid); line-height: 1; }
+.how p { margin: 0; }
+.tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; align-items: stretch; }
+.tier { position: relative; display: flex; flex-direction: column; gap: .4rem; padding: 2rem 1.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.tier--featured { border-color: var(--gold-solid); box-shadow: 0 30px 60px -35px var(--shadow); }
+.tier__flag { position: absolute; top: -.8rem; left: 1.75rem; margin: 0; padding: .15rem .7rem; font-size: .78rem; font-weight: 600; border-radius: 99px; background: var(--gold); color: #2A1B12; }
+.tier h3 { font-size: var(--s2); margin: 0; }
+.tier__price { font-family: var(--f-display); font-size: var(--s3); color: var(--heading); margin: .2rem 0; }
+.tier__price small { font-family: var(--f-body); font-size: .9rem; color: var(--muted); }
+.tier__what { color: var(--muted); }
+.tier ul { margin: 0 0 1.5rem; padding-left: 1.1rem; display: grid; gap: .35rem; font-size: .95rem; }
+.tier .btn { margin-top: auto; }
+
+/* ---------- Créditos, tablas, texto largo ---------- */
+.credits { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; }
+.credit { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; align-items: start; font-size: .88rem; }
+.credit img { width: 96px; height: 72px; object-fit: cover; border-radius: var(--radius); }
+.credit div { display: grid; gap: .15rem; min-width: 0; overflow-wrap: anywhere; }
+.credit b { font-weight: 600; color: var(--heading); }
+.credit span { color: var(--muted); }
+.prose { max-width: 760px; }
+.prose h2 { font-size: var(--s2); margin-top: 2.5rem; }
+.table-wrap { overflow-x: auto; margin: 1rem 0 1.5rem; }
+.table { width: 100%; border-collapse: collapse; font-size: .92rem; min-width: 520px; }
+.table th, .table td { text-align: left; padding: .7rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { font-weight: 600; color: var(--heading); }
+.table code { font-size: .82rem; }
+.small-dd { font-family: var(--f-body) !important; font-size: 1rem !important; }
+
+/* ---------- Pie ---------- */
+.footer-legal { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; }
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: #EADFD2; cursor: pointer; }
+.linklike:hover { text-decoration: underline; color: #FBFAF8; }
+.linklike[hidden] { display: none; }
+.site-footer .wx-chip { color: #D8CCBF; }
+
+/* ---------- Cookies ---------- */
+.ck-banner {
+  position: fixed; z-index: 150; left: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); width: min(460px, calc(100% - 2rem));
+  background: var(--bg); background-image: var(--paper-grain); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+  padding: 1.5rem 1.5rem 1.25rem; box-shadow: 0 30px 70px -20px var(--shadow);
+  animation: ckIn .5s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes ckIn { from { opacity: 0; transform: translateY(20px); } }
+.ck-banner h2 { font-size: 1.35rem; margin: 0 2rem .5rem 0; }
+.ck-banner p { font-size: .88rem; color: var(--muted); }
+.ck-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+.ck-actions [data-ck="custom"], .ck-actions [data-ck="save"] { grid-column: 1 / -1; order: 3; }
+.ck-actions .btn { min-height: 44px; padding: .55rem .6rem; font-size: .85rem; }
+.ck-x { position: absolute; top: .6rem; right: .6rem; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 50%; display: grid; place-items: center; }
+.ck-x svg { width: 20px; height: 20px; }
+.ck-x:hover { color: var(--text); background: var(--bg-alt); }
+.ck-modal { position: fixed; inset: 0; z-index: 160; display: grid; place-items: center; padding: 1rem; background: rgba(13,9,6,.55); }
+.ck-modal__box { position: relative; width: min(560px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--bg); border-radius: 8px; padding: 1.75rem; }
+.ck-modal__box h2 { font-size: var(--s2); margin-right: 2rem; }
+.ck-row { display: flex; gap: 1rem; justify-content: space-between; align-items: flex-start; padding: 1rem 0; border-top: 1px solid var(--line); }
+.ck-row h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+.ck-row p { margin: 0; font-size: .85rem; color: var(--muted); }
+.ck-always { font-size: .8rem; color: var(--accent); white-space: nowrap; font-weight: 600; }
+.switch { position: relative; flex-shrink: 0; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.switch__ui { display: block; width: 46px; height: 26px; border-radius: 99px; background: var(--line); position: relative; transition: background .2s; }
+.switch__ui::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.switch input:checked + .switch__ui { background: var(--accent); }
+.switch input:checked + .switch__ui::after { transform: translateX(20px); }
+.switch input:focus-visible + .switch__ui { outline: 2px solid var(--accent-soft); outline-offset: 2px; }
+
+/* ---------- Animaciones ligadas al scroll (solo navegadores que las soportan) ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero .emblem3d__body { animation: emblemScroll linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+    @keyframes emblemScroll { to { transform: rotateY(150deg) rotateX(8deg) scale(.85); } }
+    .hero__inner { animation: heroFade linear both; animation-timeline: scroll(root); animation-range: 10vh 85vh; }
+    @keyframes heroFade { to { opacity: 0; transform: translateY(-6vh); } }
+    .figure, .horizon, .duo__main { overflow: hidden; border-radius: var(--radius); }
+    .figure img, .horizon img { animation: parallax linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes parallax { from { transform: translateY(-5%) scale(1.12); } to { transform: translateY(5%) scale(1.12); } }
+    .story__media img { animation: storyZoom linear both; animation-timeline: view(); animation-range: cover; }
+    @keyframes storyZoom { from { transform: scale(1.18); } to { transform: scale(1); } }
+    .profile__bar i { animation: bar linear both; animation-timeline: view(); animation-range: entry 10% cover 35%; }
+    @keyframes bar { from { transform: scaleX(0); } }
+  }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .parcels { grid-template-columns: 1fr; }
+  .parcels__panel { position: static; }
+  .booking__steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 900px) {
+  .horizons { grid-template-columns: 1fr 1fr; }
+  .horizon--tall { grid-row: span 2; }
+  .horizon--tall img { aspect-ratio: auto; height: 100%; }
+  .horizons .horizon:first-child { grid-column: 1; }
+  .feature-b18__inner { grid-template-columns: 1fr; text-align: center; }
+  .feature-b18 .btn-row { justify-content: center; }
+  .feature-b18 .lead { margin-inline: auto; }
+  .feature-b18__bottle svg { height: 320px; }
+  .tiers, .how { grid-template-columns: 1fr; }
+  .tier--featured { order: -1; }
+  .exp-grid { grid-template-columns: 1fr; }
+  .exp { grid-template-columns: 120px 1fr; }
+  .exp img { aspect-ratio: auto; height: 100%; }
+  .figure--sticky { position: static; }
+  .duo, .duo--right { padding: 0 10% 18% 0; }
+  .duo--right .duo__small { left: auto; right: 0; }
+  .wine-detail__media .wine-card__stage { aspect-ratio: 1 / 1; max-height: 440px; }
+  .qr-card .feature-b18__bottle svg { height: 260px; }
+}
+@media (max-width: 600px) {
+  .horizons { grid-template-columns: 1fr; }
+  .horizon--tall { grid-row: auto; }
+  .horizon img, .horizon--tall img { aspect-ratio: 4 / 3; height: auto; }
+  .wx-chip--hero { left: 50%; transform: translateX(-50%); bottom: 1rem; white-space: nowrap; font-size: .8rem; }
+  .ck-banner { left: .5rem; right: .5rem; width: auto; bottom: calc(.5rem + env(safe-area-inset-bottom)); padding: 1.25rem 1.1rem 1rem; }
+  .parcels__map { overflow-x: auto; overscroll-behavior-x: contain; }
+  .parcels__svg { min-width: 640px; }
+  .story__chapter { min-height: 150vh; }
+  .story__text { margin-top: -55vh; }
+  .story__card { margin-inline: 0 !important; }
+  .profile__row { grid-template-columns: 6rem 1fr; }
+  .cal { padding: .6rem; }
+  .cal__day { min-height: 38px; font-size: .88rem; }
+  .exp { grid-template-columns: 96px 1fr; }
+  .map-card__bar .btn { width: 100%; }
+  .qr-card { gap: 1rem; }
+  .qr-card__code { width: 120px; }
+  .credit { grid-template-columns: 72px 1fr; }
+  .credit img { width: 72px; height: 56px; }
+  .year__track { grid-auto-columns: 78vw; }
+}

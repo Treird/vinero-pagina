@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("scopone_theme")}catch(e){}
+if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hourCycle:"h23"}).format(new Date());t=(h<7||h>=19)?"night":"day";d.dataset.auto="1"}d.dataset.theme=t;})();</script>
+  <title>Amici di Scopone | Club</title>
+  <meta name="description" content="Il club di Scopone: riserva ogni nuova annata di Brunello prima dell’uscita.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <link rel="canonical" href="https://treird.github.io/vinero-pagina/it/club.html">
+  <link rel="alternate" hreflang="it" href="https://treird.github.io/vinero-pagina/it/club.html">
+  <link rel="alternate" hreflang="es" href="https://treird.github.io/vinero-pagina/es/club.html">
+  <link rel="alternate" hreflang="en" href="https://treird.github.io/vinero-pagina/en/club.html">
+  <link rel="alternate" hreflang="x-default" href="https://treird.github.io/vinero-pagina/it/club.html">
+  <meta property="og:title" content="Amici di Scopone | Club">
+  <meta property="og:description" content="Il club di Scopone: riserva ogni nuova annata di Brunello prima dell’uscita.">
+  <meta property="og:image" content="https://treird.github.io/vinero-pagina/assets/img/hero.jpg">
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body data-page="club">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero page-hero--image">
+      <div class="page-hero__bg"><img src="../assets/img/tramonto-1920.webp" srcset="../assets/img/tramonto-800.webp 800w, ../assets/img/tramonto-1920.webp 1920w" sizes="100vw" width="1920" height="1097" alt="" fetchpriority="high"></div>
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Percorso"><a href="index.html">Scopone</a> / <span>Club</span></nav>
+          <h1>Amici di Scopone</h1>
+          <p>Ogni nuova annata di Brunello, riservata per te prima dell’uscita.</p>
+        </div>
+        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema di Scopone"></div>
+      </div>
+    </section>
+    <section class="section paper">
+      <div class="wrap">
+        <div class="section-head"><div><h2>Come funziona</h2></div></div>
+        <ol class="how"><li><span>1</span><p>Scegli il livello e lascia i tuoi dati.</p></li><li><span>2</span><p>Ogni inverno ti scriviamo con l’annata in arrivo, prima di Benvenuto Brunello.</p></li><li><span>3</span><p>Confermi e ricevi le bottiglie a casa, o le ritiri in tenuta.</p></li></ol>
+        <div class="tiers">
+          <article class="tier">
+            
+            <h3>Amico</h3>
+            <p class="tier__price"><span data-eur="190"></span> <small>/ anno</small></p>
+            <p class="tier__what">2 bottiglie di Brunello all’anno</p>
+            <ul data-split="club.t1.b"></ul>
+            <a class="btn btn--ghost" href="#iscrizione" data-tier="t1">Amico</a>
+          </article>
+          <article class="tier tier--featured">
+            <p class="tier__flag">Il più scelto</p>
+            <h3>Sostenitore</h3>
+            <p class="tier__price"><span data-eur="420"></span> <small>/ anno</small></p>
+            <p class="tier__what">6 bottiglie all’anno, Brunello e Rosso</p>
+            <ul data-split="club.t2.b"></ul>
+            <a class="btn btn--gold" href="#iscrizione" data-tier="t2">Sostenitore</a>
+          </article>
+          <article class="tier">
+            
+            <h3>Mecenate</h3>
+            <p class="tier__price"><span data-eur="890"></span> <small>/ anno</small></p>
+            <p class="tier__what">12 bottiglie all’anno, con le annate migliori</p>
+            <ul data-split="club.t3.b"></ul>
+            <a class="btn btn--ghost" href="#iscrizione" data-tier="t3">Mecenate</a>
+          </article>
+        </div>
+        <p class="muted small" style="margin-top:1.5rem">Prototipo: livelli e prezzi indicativi, da definire con la tenuta. L’iscrizione non comporta addebiti.</p>
+      </div>
+    </section>
+    <section class="section section--alt" id="iscrizione">
+      <div class="wrap split split--top">
+        <figure class="figure"><img src="../assets/img/cipressi-1280.webp" srcset="../assets/img/cipressi-800.webp 800w, ../assets/img/cipressi-1280.webp 1280w" sizes="(max-width: 900px) 100vw, 50vw" width="1280" height="960" alt="" loading="lazy" decoding="async"></figure>
+        <form class="form" id="club-form" novalidate>
+          <h2>Unisciti al club</h2>
+          <div class="field"><label for="cl-tier">Livello</label>
+            <select id="cl-tier" name="tier"><option value="t1">Amico</option><option value="t2" selected>Sostenitore</option><option value="t3">Mecenate</option></select></div>
+          <div class="form-row">
+            <div class="field"><label for="cl-name">Nome</label><input id="cl-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="cl-email">Email</label><input id="cl-email" name="email" type="email" autocomplete="email" required></div>
+          </div>
+          <label class="check"><input type="checkbox" name="age" required> <span>Confermo di avere almeno 18 anni e accetto le condizioni di vendita.</span></label>
+          <button class="btn" type="submit">Iscrivimi</button>
+          <div id="club-result" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="../js/club.js"></script>
+</body>
+</html>

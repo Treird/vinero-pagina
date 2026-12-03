@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("scopone_theme")}catch(e){}
+if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hourCycle:"h23"}).format(new Date());t=(h<7||h>=19)?"night":"day";d.dataset.auto="1"}d.dataset.theme=t;})();</script>
+  <title>Finalizar compra | Scopone</title>
+  <meta name="description" content="Datos de envío y confirmación del pedido.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <link rel="canonical" href="https://treird.github.io/vinero-pagina/es/checkout.html">
+  <link rel="alternate" hreflang="it" href="https://treird.github.io/vinero-pagina/it/checkout.html">
+  <link rel="alternate" hreflang="es" href="https://treird.github.io/vinero-pagina/es/checkout.html">
+  <link rel="alternate" hreflang="en" href="https://treird.github.io/vinero-pagina/en/checkout.html">
+  <link rel="alternate" hreflang="x-default" href="https://treird.github.io/vinero-pagina/it/checkout.html">
+  <meta property="og:title" content="Finalizar compra | Scopone">
+  <meta property="og:description" content="Datos de envío y confirmación del pedido.">
+  <meta property="og:image" content="https://treird.github.io/vinero-pagina/assets/img/hero.jpg">
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body data-page="checkout">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero">
+      
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Scopone</a> / <a href="tienda.html">Tienda</a> / <span>Finalizar compra</span></nav>
+          <h1>Finalizar compra</h1>
+          <p>Revisa tu pedido y dinos dónde enviarlo.</p>
+        </div>
+        
+      </div>
+    </section>
+    <section class="section section--tight-top">
+      <div class="wrap checkout">
+        <form class="form" id="checkout-form" novalidate>
+          <h2>Datos de envío</h2>
+          <div class="form-row">
+            <div class="field"><label for="c-name">Nombre y apellidos</label><input id="c-name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="c-phone">Teléfono</label><input id="c-phone" name="phone" type="tel" autocomplete="tel" required><small>Para que el transportista pueda avisarte.</small></div>
+          </div>
+          <div class="field"><label for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="email" required><small>Aquí recibirás el código para seguir tu pedido.</small></div>
+          <div class="field"><label for="c-street">Dirección</label><input id="c-street" name="street" autocomplete="street-address" required></div>
+          <div class="form-row">
+            <div class="field"><label for="c-city">Ciudad</label><input id="c-city" name="city" autocomplete="address-level2" required></div>
+            <div class="field"><label for="c-zip">Código postal</label><input id="c-zip" name="zip" autocomplete="postal-code" inputmode="numeric" required></div>
+          </div>
+          <div class="field"><label for="c-country">País</label><select id="c-country" name="country" autocomplete="country"><option value="it">Italia</option><option value="es">España</option><option value="fr">Francia</option><option value="de">Alemania</option><option value="at">Austria</option><option value="be">Bélgica</option><option value="nl">Países Bajos</option></select></div>
+          <div class="field"><label for="c-notes">Notas para la entrega (opcional)</label><textarea id="c-notes" name="notes" rows="3"></textarea></div>
+          <label class="check"><input type="checkbox" name="age" required> <span>Confirmo que tengo 18 años o más y acepto las condiciones de venta.</span></label>
+          <div class="notice"><p>Prototipo: al confirmar no se realiza ningún cobro. El pago con tarjeta se conectará en la versión final.</p></div>
+          <button class="btn" type="submit">Confirmar pedido</button>
+        </form>
+        <aside class="summary" id="summary" aria-label="Resumen del pedido"></aside>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="../js/orders.js"></script>
+</body>
+</html>

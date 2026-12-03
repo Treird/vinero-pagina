@@ -24,7 +24,11 @@
   };
 
   /* ---------- Idiomas ---------- */
-  let lang = (() => { try { const l = localStorage.getItem("scopone_lang"); return LANGS.some((x) => x.code === l) ? l : "it"; } catch (e) { return "it"; } })();
+  // El idioma lo da la carpeta (/it, /es, /en) y el atributo lang del documento
+  let lang = LANGS.some((x) => x.code === document.documentElement.lang) ? document.documentElement.lang : "it";
+  try { localStorage.setItem("scopone_lang", lang); } catch (e) { /* sin almacenamiento */ }
+  const fileName = () => (location.pathname.split("/").pop() || "index.html");
+  const langHref = (code) => `../${code}/${fileName()}${location.search}${location.hash}`;
   const locale = () => LANGS.find((x) => x.code === lang).locale;
   const escape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   function t(key, vars) {
@@ -43,21 +47,13 @@
     root.querySelectorAll("[data-i18n-attr]").forEach((el) => {
       el.dataset.i18nAttr.split(";").forEach((pair) => { const [a, k] = pair.split(":"); el.setAttribute(a, t(k)); });
     });
-    if (!scope) {
-      document.documentElement.lang = lang;
-      if (DICT["meta." + page + ".title"]) document.title = t("meta." + page + ".title");
-      const md = document.querySelector('meta[name="description"]');
-      if (md && DICT["meta." + page + ".desc"]) md.content = t("meta." + page + ".desc");
-    }
+
   }
 
   function setLang(code) {
     if (code === lang || !LANGS.some((x) => x.code === code)) return;
-    lang = code;
     try { localStorage.setItem("scopone_lang", code); } catch (e) { /* sin almacenamiento */ }
-    const navOpen = document.getElementById("nav")?.classList.contains("is-open");
-    renderAll({ navOpen });
-    document.dispatchEvent(new CustomEvent("lang:change", { detail: code }));
+    location.href = langHref(code);
   }
 
   /* ---------- Emblema ---------- */
@@ -131,7 +127,7 @@
       <rect x="20" y="172" width="50" height="84" fill="none" stroke="${p.ink}" stroke-opacity=".35" stroke-width=".6"/>
       <rect x="39" y="180" width="12" height="20" rx="6" fill="none" stroke="${p.ink}" stroke-width=".8"/>
       <text x="45" y="195.5" text-anchor="middle" font-family="Great Vibes, cursive" font-size="14" fill="${p.ink}">S</text>
-      <text x="45" y="216" text-anchor="middle" font-family="Marcellus, serif" font-size="8.4" letter-spacing="1.6" fill="${p.ink}">SCOPONE</text>
+      <text x="45" y="216" text-anchor="middle" font-family="Bodoni Moda, serif" font-size="8.6" font-weight="500" letter-spacing="1.4" fill="${p.ink}">SCOPONE</text>
       <text x="45" y="232" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="5.6" fill="${p.ink}">${escape(L(p.short))}</text>
       <text x="45" y="244" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="5" fill="${p.ink}" opacity=".75">${escape(L(p.vintage))}</text>
       <path d="M58 96c6 10 10 20 10 36v150" stroke="#fff" stroke-opacity=".12" stroke-width="3" fill="none"/>
@@ -153,25 +149,26 @@
 
   /* ---------- Cabecera ---------- */
   const NAV = [
-    ["index.html", "nav.home", "home"],
     ["historia.html", "nav.history", "historia"],
     ["vinedos.html", "nav.vineyards", "vinedos"],
     ["vinos.html", "nav.wines", "vinos"],
     ["hospitalidad.html", "nav.visits", "hospitalidad"],
+    ["club.html", "nav.club", "club"],
     ["diario.html", "nav.journal", "diario"],
     ["tienda.html", "nav.shop", "tienda"],
     ["contacto.html", "nav.contact", "contacto"]
   ];
   const shopPages = ["tienda", "checkout", "pedido"];
+  const parentOf = { brunello: "vinos" };
 
   const segHTML = () => `<div class="seg" role="group" aria-label="${t("ui.language")}">${LANGS.map((l) =>
-    `<button type="button" data-lang="${l.code}" aria-pressed="${l.code === lang}" lang="${l.code}" title="${l.name}">${l.code.toUpperCase()}</button>`).join("")}</div>`;
+    `<a href="${langHref(l.code)}" hreflang="${l.code}" data-lang="${l.code}" ${l.code === lang ? 'aria-current="true"' : ""} lang="${l.code}" title="${l.name}">${l.code.toUpperCase()}</a>`).join("")}</div>`;
 
   const themeLabel = () => (document.documentElement.dataset.theme === "night" ? t("ui.toDay") : t("ui.toNight"));
 
   function headerHTML() {
     const links = NAV.map(([href, key, k]) => {
-      const current = k === page || (k === "tienda" && shopPages.includes(page));
+      const current = k === page || parentOf[page] === k || (k === "tienda" && shopPages.includes(page));
       return `<a href="${href}"${current ? ' aria-current="page"' : ""}>${t(key)}</a>`;
     }).join("");
     return `
@@ -190,7 +187,7 @@
             <div class="lang lang--desktop">
               <button class="icon-btn lang__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lang-menu" aria-label="${t("ui.language")}: ${LANGS.find((l) => l.code === lang).name}">${lang.toUpperCase()}${icons.chevron}</button>
               <ul class="lang__menu" id="lang-menu" hidden>
-                ${LANGS.map((l) => `<li><button type="button" data-lang="${l.code}" lang="${l.code}" aria-current="${l.code === lang}">${l.name}<small>${l.code.toUpperCase()}</small></button></li>`).join("")}
+                ${LANGS.map((l) => `<li><a href="${langHref(l.code)}" hreflang="${l.code}" data-lang="${l.code}" lang="${l.code}" aria-current="${l.code === lang}">${l.name}<small>${l.code.toUpperCase()}</small></a></li>`).join("")}
               </ul>
             </div>
             <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="${themeLabel()}" title="${themeLabel()}">${icons.moon}${icons.sun}</button>
@@ -224,6 +221,7 @@
                 <span><span class="brand__name">SCOPONE</span><span class="brand__place">Montalcino</span></span>
               </div>
               <p style="margin-top:1.25rem;max-width:32ch">${t("footer.tagline")}</p>
+              <p class="wx-chip" data-weather aria-label="${t("wx.label")}"></p>
               <div class="social">
                 <a href="#" aria-label="Instagram">${icons.ig}</a>
                 <a href="#" aria-label="Facebook">${icons.fb}</a>
@@ -237,6 +235,7 @@
                 <li><a href="vinedos.html">${t("nav.vineyards")}</a></li>
                 <li><a href="hospitalidad.html">${t("footer.visits")}</a></li>
                 <li><a href="diario.html">${t("nav.journal")}</a></li>
+                <li><a href="club.html">${t("footer.club")}</a></li>
               </ul>
             </div>
             <div>
@@ -245,6 +244,7 @@
                 <li><a href="tienda.html">${t("nav.shop")}</a></li>
                 <li><a href="pedido.html">${t("footer.track")}</a></li>
                 <li><a href="contacto.html#envios">${t("footer.shipping")}</a></li>
+                <li><a href="contacto.html#mappa">${t("map.title")}</a></li>
               </ul>
             </div>
             <div>
@@ -257,8 +257,14 @@
             </div>
           </div>
           <div class="footer-bottom">
-            <span>© ${year} Scopone, Montalcino</span>
-            <span>${t("footer.proto")}</span>
+            <span>© ${year} Scopone Società Agricola, Montalcino</span>
+            <nav class="footer-legal" aria-label="Legal">
+              <button type="button" class="linklike" data-cookie-prefs>${t("footer.cookies")}</button>
+              <a href="cookie.html">${t("footer.privacy")}</a>
+              <a href="creditos.html">${t("footer.credits")}</a>
+              <button type="button" class="linklike" data-install hidden>${t("footer.install")}</button>
+            </nav>
+            <span>${t("footer.proto")} ${t("footer.photoNote")}</span>
           </div>
         </div>
       </footer>
@@ -403,11 +409,15 @@
     });
 
     document.querySelectorAll("[data-wine-details]").forEach((box) => {
+      const labels = ["wine.body", "wine.tannin", "wine.acid", "wine.finish"];
       box.innerHTML = PRODUCTS.map((p) => `
         <article class="wine-detail" id="${p.id}">
-          <div class="wine-card__stage">${bottleSVG(p)}</div>
+          <div class="wine-detail__media">
+            <div class="wine-card__stage wine-card__stage--360">${bottle360HTML(p)}</div>
+            <p class="b360__hint" aria-hidden="true">${t("wine.rotate")}</p>
+          </div>
           <div>
-            <span class="tag">${escape(L(p.badge) || L(p.denom))}</span>
+            <span class="tag${p.gold ? " tag--gold" : ""}">${escape(L(p.badge) || L(p.denom))}</span>
             <h2>${escape(fullName(p))}</h2>
             <p class="lead">${escape(L(p.desc))}</p>
             <dl class="spec">
@@ -417,17 +427,136 @@
               <dt>${t("wine.serve")}</dt><dd>${escape(L(p.serve))}</dd>
               <dt>${t("wine.size")}</dt><dd>${p.size}</dd>
             </dl>
+            ${p.profile ? `<div class="profile"><h3>${t("wine.profile")}</h3>
+              ${p.profile.map((v, i) => `<div class="profile__row"><span>${t(labels[i])}</span><span class="profile__bar" role="meter" aria-valuemin="1" aria-valuemax="5" aria-valuenow="${v}" aria-label="${t(labels[i])}"><i style="--v:${v / 5}"></i></span></div>`).join("")}
+              <small class="muted">${t("wine.profileNote")}</small></div>` : ""}
+            ${p.pairs ? `<div class="pairs"><h3>${t("wine.pair")}</h3><ul>${p.pairs.map((k) => {
+              const im = (window.SCOPONE_PAIRS[k] || {}).img;
+              return `<li>${im ? `<img src="../assets/img/${im}-800.webp" alt="" width="96" height="72" loading="lazy">` : `<span class="pairs__dot" aria-hidden="true"></span>`}<span>${t("pair." + k)}</span></li>`;
+            }).join("")}</ul></div>` : ""}
             <div class="buy-row">
-              <span class="price">${euro(p.price)}</span>
+              <span class="price${p.gold ? " price--gold" : ""}">${euro(p.price)}</span>
               <div class="field">
                 <label class="sr-only" for="q-${p.id}">${t("wine.qty")}</label>
                 <input id="q-${p.id}" type="number" min="1" max="24" value="1" data-qty-input inputmode="numeric">
               </div>
               <button class="btn" type="button" data-add="${p.id}">${t("cart.add")}</button>
             </div>
+            ${p.story ? `<p style="margin-top:1.25rem"><a class="link-more" href="${p.story}">${t("wine.story")}</a></p>` : ""}
           </div>
         </article>`).join("");
+      box.querySelectorAll(".b360").forEach(initBottle360);
     });
+
+    document.querySelectorAll("[data-bottle]").forEach((el) => {
+      const p = PRODUCTS.find((x) => x.id === el.dataset.bottle);
+      if (p) el.innerHTML = bottleSVG(p);
+    });
+  }
+
+  /* ---------- Botella giratoria (contraetiqueta con QR) ---------- */
+  function qrSVG(id, x, y, size, color) {
+    const q = (window.SCOPONE_QR || {})[id];
+    if (!q) return "";
+    const k = size / q.n;
+    return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-1" y="-1" width="${q.n + 2}" height="${q.n + 2}" fill="#fff"/><path d="${q.d}" fill="${color}"/></g>`;
+  }
+
+  function bottle360HTML(p) {
+    const id = "r" + (++bottleSeq);
+    const P = 140; // periodo de la tira: etiqueta (58) + hueco + contraetiqueta (58) + hueco
+    const strip = (off) => `<g transform="translate(${off} 0)">
+        <rect x="16" y="168" width="58" height="92" rx="1.5" fill="${p.label}"/>
+        <rect x="20" y="172" width="50" height="84" fill="none" stroke="${p.ink}" stroke-opacity=".35" stroke-width=".6"/>
+        ${p.gold ? `<rect x="18" y="170" width="54" height="88" fill="none" stroke="url(#${id}gold)" stroke-width="1"/>` : ""}
+        <rect x="39" y="180" width="12" height="20" rx="6" fill="none" stroke="${p.ink}" stroke-width=".8"/>
+        <text x="45" y="195.5" text-anchor="middle" font-family="Great Vibes, cursive" font-size="14" fill="${p.ink}">S</text>
+        <text x="45" y="216" text-anchor="middle" font-family="Bodoni Moda, serif" font-size="8.6" font-weight="500" letter-spacing="1.4" fill="${p.ink}">SCOPONE</text>
+        <text x="45" y="232" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="5.6" fill="${p.ink}">${escape(L(p.short))}</text>
+        <text x="45" y="244" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="5" fill="${p.ink}" opacity=".75">${escape(L(p.vintage))}</text>
+        <rect x="86" y="168" width="58" height="92" rx="1.5" fill="${p.label}"/>
+        <text x="115" y="182" text-anchor="middle" font-family="Bodoni Moda, serif" font-size="5.4" fill="${p.ink}">${escape(L(p.name))}</text>
+        <text x="115" y="190" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="3.6" fill="${p.ink}">${escape(L(p.denom))}, ${escape(L(p.vintage))}</text>
+        ${qrSVG(p.id, 102, 196, 26, "#22180F")}
+        <text x="115" y="231" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="3.4" fill="${p.ink}">${t("label.scan")}</text>
+        <text x="115" y="241" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="3.4" fill="${p.ink}">${t("label.back1")}</text>
+        <text x="115" y="247" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="3.4" fill="${p.ink}">${t("label.back2")}</text>
+        <text x="115" y="253" text-anchor="middle" font-family="Hanken Grotesk, sans-serif" font-size="3.4" fill="${p.ink}">${p.size}</text>
+      </g>`;
+    return `<div class="b360" tabindex="0" role="img" data-period="${P}" aria-label="${escape(t("wine.rotateAria", { x: fullName(p) }))}" data-vt-bottle="${p.id}">
+      <svg viewBox="0 0 90 310" aria-hidden="true">
+        <defs>
+          <linearGradient id="${id}g" x1="0" x2="1"><stop offset="0" stop-color="#140D08"/><stop offset=".3" stop-color="#3B2A1D"/><stop offset=".45" stop-color="#5A4331"/><stop offset=".62" stop-color="#22170F"/><stop offset="1" stop-color="#0E0905"/></linearGradient>
+          <linearGradient id="${id}c" x1="0" x2="1"><stop offset="0" stop-color="${p.capsule}" stop-opacity=".75"/><stop offset=".4" stop-color="${p.capsule}"/><stop offset="1" stop-color="#140D08"/></linearGradient>
+          <linearGradient id="${id}gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#8C6A2F"/><stop offset=".35" stop-color="#E8CF8A"/><stop offset=".55" stop-color="#B08A3E"/><stop offset="1" stop-color="#F3DFA2"/></linearGradient>
+          <linearGradient id="${id}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset=".18" stop-color="#000" stop-opacity=".15"/><stop offset=".38" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".6"/></linearGradient>
+          <clipPath id="${id}clip"><rect x="10" y="130" width="70" height="170"/></clipPath>
+        </defs>
+        <path d="M36 6h18v74c0 18 26 28 26 52v164c0 6-4 10-10 10H20c-6 0-10-4-10-10V132c0-24 26-34 26-52Z" fill="url(#${id}g)"/>
+        <path d="M35 4h20v62H35z" fill="${p.gold ? `url(#${id}gold)` : `url(#${id}c)`}"/>
+        <g clip-path="url(#${id}clip)"><g class="b360__strip">${strip(-P)}${strip(0)}${strip(P)}</g></g>
+        <rect x="10" y="130" width="70" height="170" fill="url(#${id}sh)" pointer-events="none"/>
+        <path d="M58 96c6 10 10 20 10 36v150" stroke="#fff" stroke-opacity=".12" stroke-width="3" fill="none"/>
+      </svg></div>`;
+  }
+
+  function initBottle360(el) {
+    const strip = el.querySelector(".b360__strip");
+    const P = +el.dataset.period;
+    let angle = 0, startX = 0, startA = 0, dragging = false;
+    const set = (a) => {
+      angle = ((a % 360) + 360) % 360;
+      let x = -(angle / 360) * P;
+      strip.setAttribute("transform", `translate(${x.toFixed(2)} 0)`);
+    };
+    el.addEventListener("pointerdown", (e) => { dragging = true; startX = e.clientX; startA = angle; el.setPointerCapture(e.pointerId); el.classList.add("is-dragging"); });
+    el.addEventListener("pointermove", (e) => { if (dragging) set(startA - (e.clientX - startX) * 1.4); });
+    const end = () => { dragging = false; el.classList.remove("is-dragging"); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { set(angle + 20); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { set(angle - 20); e.preventDefault(); }
+    });
+    // pequeño giro de muestra la primera vez que se ve
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!entries[0].isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const step = (now) => {
+          const k = Math.min(1, (now - t0) / 1600);
+          if (!dragging) set(Math.sin(k * Math.PI) * 40);
+          if (k < 1) requestAnimationFrame(step);
+        };
+        setTimeout(() => requestAnimationFrame(step), 400);
+      }, { threshold: .6 });
+      io.observe(el);
+    }
+  }
+
+  /* ---------- La botella vuela al carrito ---------- */
+  function flyToCart(sourceEl) {
+    const bag = document.querySelector("[data-cart-open]");
+    const svg = sourceEl && sourceEl.querySelector("svg");
+    if (!bag || !svg || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return bump();
+    const a = svg.getBoundingClientRect(), b = bag.getBoundingClientRect();
+    if (!a.width) return bump();
+    const ghost = svg.cloneNode(true);
+    ghost.classList.add("fly-ghost");
+    Object.assign(ghost.style, { left: a.left + "px", top: a.top + "px", width: a.width + "px", height: a.height + "px" });
+    document.body.appendChild(ghost);
+    const dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
+    const sc = Math.max(.08, 28 / a.height);
+    const anim = ghost.animate([
+      { transform: "translate(0,0) rotate(0) scale(1)", opacity: 1 },
+      { transform: `translate(${dx * .45}px, ${dy * .45 - 90}px) rotate(-25deg) scale(${(1 + sc) / 2})`, opacity: 1, offset: .5 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(-70deg) scale(${sc})`, opacity: .2 }
+    ], { duration: 900, easing: "cubic-bezier(.45,.05,.3,1)" });
+    anim.onfinish = () => { ghost.remove(); bump(); };
+    function bump() {
+      const btn = document.querySelector("[data-cart-open]");
+      btn && btn.animate([{ transform: "scale(1)" }, { transform: "scale(1.22)" }, { transform: "scale(1)" }], { duration: 420, easing: "ease-out" });
+    }
   }
 
   /* ---------- Verificación de edad ---------- */
@@ -511,7 +640,7 @@
     }
     closeLangMenu();
 
-    if (el.matches("[data-lang]")) setLang(el.dataset.lang);
+    if (el.matches("[data-lang]")) { try { localStorage.setItem("scopone_lang", el.dataset.lang); } catch (e) { /* */ } return; }
     else if (el.matches("[data-theme-toggle]")) window.ScoponeTheme && window.ScoponeTheme.toggle(el);
     else if (el.matches(".menu-toggle")) setMenu(!document.getElementById("nav").classList.contains("is-open"));
     else if (el.matches(".nav a")) setMenu(false);
@@ -527,6 +656,8 @@
       const qtyInput = el.closest(".wine-detail, .wine-card")?.querySelector("[data-qty-input]");
       const qty = qtyInput ? Math.max(1, Math.min(24, parseInt(qtyInput.value, 10) || 1)) : 1;
       Cart.add(el.dataset.add, qty);
+      const src = el.closest(".wine-card, .wine-detail")?.querySelector(".wine-card__stage") || document.querySelector(`[data-bottle="${el.dataset.add}"]`);
+      flyToCart(src);
       toast(t("cart.added", { x: fullName(p) }));
     } else if (el.matches("[data-qty]")) {
       const line = Cart.items().find((l) => l.id === el.dataset.qty);
@@ -543,6 +674,68 @@
   document.addEventListener("theme:change", () => {
     const b = document.querySelector("[data-theme-toggle]");
     if (b) { b.setAttribute("aria-label", themeLabel()); b.title = themeLabel(); }
+  });
+
+  /* ---------- Pequeños ayudantes de contenido ---------- */
+  document.querySelectorAll("[data-qr]").forEach((el) => {
+    const q = (window.SCOPONE_QR || {})[el.dataset.qr];
+    if (q) el.innerHTML = `<svg viewBox="-2 -2 ${q.n + 4} ${q.n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${q.n + 4}" height="${q.n + 4}" fill="#fff"/><path d="${q.d}" fill="#22180F"/></svg>`;
+  });
+  document.querySelectorAll("[data-eur]").forEach((el) => { el.textContent = euro(+el.dataset.eur); });
+  document.querySelectorAll("[data-split]").forEach((el) => {
+    el.innerHTML = t(el.dataset.split).split("|").map((x) => `<li>${escape(x)}</li>`).join("");
+  });
+
+  /* ---------- Portada: fotos que se funden despacio ---------- */
+  const show = document.querySelector("[data-slideshow]");
+  if (show && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const slides = [...show.querySelectorAll(".hero__slide")];
+    let i = 0;
+    setInterval(() => {
+      if (document.hidden) return;
+      slides[i].classList.remove("is-active");
+      i = (i + 1) % slides.length;
+      slides[i].classList.add("is-active");
+    }, 7000);
+  }
+
+  /* ---------- Transición de la botella entre páginas ---------- */
+  // Al tocar una botella de la tienda o la portada, esa misma botella "viaja" hasta su ficha.
+  document.addEventListener("click", (ev) => {
+    const link = ev.target.closest(".wine-card__stage[href]");
+    if (!link) return;
+    const svg = link.querySelector("svg");
+    if (svg) svg.style.viewTransitionName = "bottle-hero";
+    try { sessionStorage.setItem("vt-bottle", link.getAttribute("href").split("#")[1] || ""); } catch (e) { /* */ }
+  });
+  window.addEventListener("pageshow", () => {
+    document.querySelectorAll(".wine-card__stage svg").forEach((s) => { s.style.viewTransitionName = ""; });
+  });
+  (function () {
+    let id = "";
+    try { id = sessionStorage.getItem("vt-bottle") || ""; sessionStorage.removeItem("vt-bottle"); } catch (e) { /* */ }
+    const target = id && document.querySelector(`[data-vt-bottle="${CSS.escape(id)}"] svg`);
+    if (!target) return;
+    target.style.viewTransitionName = "bottle-hero";
+    window.addEventListener("pagereveal", (e) => {
+      const done = () => { target.style.viewTransitionName = ""; };
+      if (e.viewTransition) e.viewTransition.finished.finally(done); else done();
+    }, { once: true });
+    setTimeout(() => { target.style.viewTransitionName = ""; }, 2000);
+  })();
+
+  /* ---------- App instalable (PWA) ---------- */
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("../sw.js", { scope: "../" }).catch(() => {}); });
+  }
+  let installEvt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault(); installEvt = e;
+    document.querySelectorAll("[data-install]").forEach((b) => { b.hidden = false; });
+  });
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-install]");
+    if (b && installEvt) { installEvt.prompt(); installEvt = null; b.hidden = true; }
   });
 
   // API para checkout, seguimiento y scripts de página

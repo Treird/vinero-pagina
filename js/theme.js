@@ -14,13 +14,25 @@
   const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const current = () => (root.dataset.theme === "night" ? "night" : "day");
   const save = (t) => { try { localStorage.setItem(KEY, t); } catch (e) { /* sin almacenamiento */ } };
-  const setTheme = (t) => {
+  const setTheme = (t, opts = {}) => {
     root.dataset.theme = t;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = t === "night" ? "#15100C" : "#3A271C";
-    save(t);
+    if (opts.save !== false) { save(t); delete root.dataset.auto; }
     document.dispatchEvent(new CustomEvent("theme:change", { detail: t }));
   };
+  // Mientras el visitante no elija a mano, el tema sigue el día y la noche de Montalcino
+  const isAuto = () => root.dataset.auto === "1";
+  function romeIsNight() {
+    const h = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", hour: "numeric", hourCycle: "h23" }).format(new Date());
+    return h < 7 || h >= 19;
+  }
+  function auto(isNight) {
+    if (!isAuto() || busy) return;
+    const want = isNight ? "night" : "day";
+    if (current() !== want) setTheme(want, { save: false });
+  }
+  setInterval(() => auto(romeIsNight()), 10 * 60 * 1000);
   const supportsVT = () => typeof document.startViewTransition === "function";
   // Las animaciones sobre ::view-transition-* quedan ligadas a <html>: hay que cancelarlas
   // al terminar, o la siguiente transición heredaría su estado final.
@@ -166,6 +178,7 @@
     const H = window.innerHeight, W = window.innerWidth;
     const front = frontFn(H);
     if (supportsVT()) {
+      root.classList.add("vt-theme");
       const vt = document.startViewTransition(() => {
         setTheme("day");
         runGrapes({ frontY: (t) => front(t), onDone: () => { busy = false; } });
@@ -184,6 +197,7 @@
           }
           frames.push({ clipPath: `polygon(${pts.join(",")})` });
         }
+        vt.finished.finally(() => root.classList.remove("vt-theme"));
         track(vt, [root.animate(frames, { duration: DAY_MS + 250, easing: "linear", fill: "both", pseudoElement: "::view-transition-new(root)" })]);
       }).catch(() => {});
     } else {
@@ -207,6 +221,7 @@
   function toNight(origin) {
     if (supportsVT()) {
       let el;
+      root.classList.add("vt-theme");
       const vt = document.startViewTransition(() => {
         setTheme("night");
         el = lunarEl(origin);
@@ -220,6 +235,7 @@
           [{ opacity: 0 }, { opacity: 0, offset: .44 }, { opacity: 1, filter: "brightness(1.5)", offset: .5 }, { opacity: 1, filter: "brightness(1)" }],
           { duration: NIGHT_MS, fill: "both", pseudoElement: "::view-transition-new(root)" })]);
       }).catch(() => {});
+      vt.finished.finally(() => root.classList.remove("vt-theme"));
       setTimeout(() => { el && el.remove(); busy = false; }, NIGHT_MS + 150);
     } else {
       const el = lunarEl(origin);
@@ -244,8 +260,8 @@
     const origin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     if (next === "day") toDay(); else toNight(origin);
     // por seguridad, nunca dejar el botón bloqueado
-    setTimeout(() => { busy = false; }, 7000);
+    setTimeout(() => { busy = false; root.classList.remove("vt-theme"); }, 7000);
   }
 
-  window.ScoponeTheme = { toggle, current, set: setTheme };
+  window.ScoponeTheme = { toggle, current, set: setTheme, auto, isAuto };
 })();

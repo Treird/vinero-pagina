@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("scopone_theme")}catch(e){}
+if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hourCycle:"h23"}).format(new Date());t=(h<7||h>=19)?"night":"day";d.dataset.auto="1"}d.dataset.theme=t;})();</script>
+  <title>Track my order | Scopone</title>
+  <meta name="description" content="Check the status of your Scopone order.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <link rel="canonical" href="https://treird.github.io/vinero-pagina/en/pedido.html">
+  <link rel="alternate" hreflang="it" href="https://treird.github.io/vinero-pagina/it/pedido.html">
+  <link rel="alternate" hreflang="es" href="https://treird.github.io/vinero-pagina/es/pedido.html">
+  <link rel="alternate" hreflang="en" href="https://treird.github.io/vinero-pagina/en/pedido.html">
+  <link rel="alternate" hreflang="x-default" href="https://treird.github.io/vinero-pagina/it/pedido.html">
+  <meta property="og:title" content="Track my order | Scopone">
+  <meta property="og:description" content="Check the status of your Scopone order.">
+  <meta property="og:image" content="https://treird.github.io/vinero-pagina/assets/img/hero.jpg">
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body data-page="pedido">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero">
+      
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Scopone</a> / <span>Track my order</span></nav>
+          <h1>Track my order</h1>
+          <p>Enter the code you received by email to see where your box is.</p>
+        </div>
+        
+      </div>
+    </section>
+    <section class="section section--tight-top">
+      <div class="wrap split split--top">
+        <div class="track-box">
+          <form class="form" id="track-form" novalidate>
+            <div class="form-row">
+              <div class="field"><label for="t-code">Order code</label><input id="t-code" name="code" placeholder="SCP-XXXXXX" autocomplete="off" autocapitalize="characters" required></div>
+              <div class="field"><label for="t-email">Email used for the order</label><input id="t-email" name="email" type="email" autocomplete="email"></div>
+            </div>
+            <button class="btn" type="submit">Find order</button>
+          </form>
+          <div id="track-result"></div>
+        </div>
+        <div>
+          <div id="my-orders" hidden>
+            <h2 style="font-size:var(--s2)">Orders placed on this device</h2>
+            <ul class="my-orders"></ul>
+          </div>
+          <div class="notice" style="margin-top:2rem"><p>Demo: the status advances on its own (received, being prepared after 2 minutes, shipped after 5 and delivered after 10) to show tracking. In the final version the winery will update it from its dashboard.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="../js/orders.js"></script>
+</body>
+</html>

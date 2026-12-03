@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("scopone_theme")}catch(e){}
+if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hourCycle:"h23"}).format(new Date());t=(h<7||h>=19)?"night":"day";d.dataset.auto="1"}d.dataset.theme=t;})();</script>
+  <title>Segui il mio ordine | Scopone</title>
+  <meta name="description" content="Controlla lo stato del tuo ordine Scopone.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <link rel="canonical" href="https://treird.github.io/vinero-pagina/it/pedido.html">
+  <link rel="alternate" hreflang="it" href="https://treird.github.io/vinero-pagina/it/pedido.html">
+  <link rel="alternate" hreflang="es" href="https://treird.github.io/vinero-pagina/es/pedido.html">
+  <link rel="alternate" hreflang="en" href="https://treird.github.io/vinero-pagina/en/pedido.html">
+  <link rel="alternate" hreflang="x-default" href="https://treird.github.io/vinero-pagina/it/pedido.html">
+  <meta property="og:title" content="Segui il mio ordine | Scopone">
+  <meta property="og:description" content="Controlla lo stato del tuo ordine Scopone.">
+  <meta property="og:image" content="https://treird.github.io/vinero-pagina/assets/img/hero.jpg">
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body data-page="pedido">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero">
+      
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Percorso"><a href="index.html">Scopone</a> / <span>Segui il mio ordine</span></nav>
+          <h1>Segui il mio ordine</h1>
+          <p>Inserisci il codice ricevuto via email per vedere dove si trova il tuo pacco.</p>
+        </div>
+        
+      </div>
+    </section>
+    <section class="section section--tight-top">
+      <div class="wrap split split--top">
+        <div class="track-box">
+          <form class="form" id="track-form" novalidate>
+            <div class="form-row">
+              <div class="field"><label for="t-code">Codice ordine</label><input id="t-code" name="code" placeholder="SCP-XXXXXX" autocomplete="off" autocapitalize="characters" required></div>
+              <div class="field"><label for="t-email">Email dell’acquisto</label><input id="t-email" name="email" type="email" autocomplete="email"></div>
+            </div>
+            <button class="btn" type="submit">Cerca ordine</button>
+          </form>
+          <div id="track-result"></div>
+        </div>
+        <div>
+          <div id="my-orders" hidden>
+            <h2 style="font-size:var(--s2)">Ordini fatti su questo dispositivo</h2>
+            <ul class="my-orders"></ul>
+          </div>
+          <div class="notice" style="margin-top:2rem"><p>Demo: lo stato avanza da solo (ricevuto, in preparazione dopo 2 minuti, spedito dopo 5 e consegnato dopo 10) per mostrare il tracciamento. Nella versione finale lo aggiornerà la cantina dal suo pannello.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="../js/orders.js"></script>
+</body>
+</html>
