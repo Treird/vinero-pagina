@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="it" data-theme="day">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vinos · Scopone</title>
-  <meta name="description" content="Brunello di Montalcino, Rosso di Montalcino y vinos de Scopone.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem("scopone_theme")==="night"?"night":"day";var l=localStorage.getItem("scopone_lang");if(l==="es"||l==="en")d.lang=l;}catch(e){}})();</script>
+  <title>Vini | Scopone</title>
+  <meta name="description" content="Brunello di Montalcino, Rosso di Montalcino e i vini di Scopone.">
   <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
   <meta name="theme-color" content="#3A271C">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -19,19 +20,21 @@
     <section class="page-hero">
       <div class="wrap">
         <div>
-          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a> / Vinos</nav>
-          <h1>Los vinos</h1>
-          <p>Sangiovese de altura y una pequeña selección de la finca.</p>
+          <nav class="crumbs" aria-label="Percorso" data-i18n-attr="aria-label:ui.crumbs"><a href="index.html" data-i18n="nav.home">Home</a> / <span data-i18n="vinos.crumb">Vini</span></nav>
+          <h1 data-i18n="vinos.h1">I vini</h1>
+          <p data-i18n="vinos.sub">Sangiovese d’altura e una piccola selezione della tenuta.</p>
         </div>
-        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema de Scopone"></div>
+        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema di Scopone" data-i18n-attr="aria-label:ui.emblem"></div>
       </div>
     </section>
-    <section class="section" style="padding-top:2rem">
+    <section class="section section--tight-top">
       <div class="wrap" data-wine-details></div>
     </section>
   </main>
   <div id="site-footer"></div>
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

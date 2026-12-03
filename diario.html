@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="it" data-theme="day">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Diario · Scopone</title>
-  <meta name="description" content="Noticias, eventos y prensa de Scopone.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem("scopone_theme")==="night"?"night":"day";var l=localStorage.getItem("scopone_lang");if(l==="es"||l==="en")d.lang=l;}catch(e){}})();</script>
+  <title>Journal | Scopone</title>
+  <meta name="description" content="Notizie, eventi e stampa di Scopone.">
   <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
   <meta name="theme-color" content="#3A271C">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -19,32 +20,34 @@
     <section class="page-hero">
       <div class="wrap">
         <div>
-          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a> / Diario</nav>
-          <h1>Diario</h1>
-          <p>Noticias de la finca, eventos y prensa.</p>
+          <nav class="crumbs" aria-label="Percorso" data-i18n-attr="aria-label:ui.crumbs"><a href="index.html" data-i18n="nav.home">Home</a> / <span data-i18n="jr.crumb">Journal</span></nav>
+          <h1 data-i18n="jr.h1">Journal</h1>
+          <p data-i18n="jr.sub">Notizie dalla tenuta, eventi e stampa.</p>
         </div>
-        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema de Scopone"></div>
+        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema di Scopone" data-i18n-attr="aria-label:ui.emblem"></div>
       </div>
     </section>
-    <section class="section" style="padding-top:1rem">
+    <section class="section section--tight-top">
       <div class="wrap">
-        <article class="split" id="benvenuto-brunello" style="padding-block:2.5rem;border-top:1px solid var(--linea)">
+        <article class="post split" id="benvenuto-brunello">
           <figure class="figure figure--wide"><img src="assets/img/collina.jpg" alt="" loading="lazy"></figure>
-          <div><span class="muted">Eventos</span><h2 style="margin-top:.4rem">Benvenuto Brunello 2023</h2><p>Scopone participó en Benvenuto Brunello, la presentación anual de las nuevas añadas del Consorcio en Montalcino. Un encuentro con prensa, compradores y amigos de la finca.</p><a class="link-more" href="contacto.html">Pedir más información</a></div>
+          <div><span class="muted" data-i18n="cat.events">Eventi</span><h2 data-i18n="post1.t">Benvenuto Brunello 2023</h2><p data-i18n="post1.x">Scopone ha partecipato a Benvenuto Brunello, la presentazione annuale delle nuove annate del Consorzio a Montalcino. Un incontro con stampa, buyer e amici della tenuta.</p><a class="link-more" href="contacto.html" data-i18n="post.more">Chiedi più informazioni</a></div>
         </article>
-        <article class="split" id="cuatro-cepas" style="padding-block:2.5rem;border-top:1px solid var(--linea)">
+        <article class="post split" id="cuatro-cepas">
           <figure class="figure figure--wide"><img src="assets/img/filari.jpg" alt="" loading="lazy"></figure>
-          <div><span class="muted">Vinos</span><h2 style="margin-top:.4rem">Cuatro cepas para el Brunello di Montalcino 2018</h2><p>La primera añada que Scopone lleva al mercado recibió el reconocimiento de cuatro cepas. Contamos cómo fue aquel año en la viña.</p><a class="link-more" href="contacto.html">Pedir más información</a></div>
+          <div><span class="muted" data-i18n="cat.wines">Vini</span><h2 data-i18n="post2.t">4 viti per il Brunello di Montalcino 2018</h2><p data-i18n="post2.x">La prima annata che Scopone porta sul mercato ha ricevuto il riconoscimento delle 4 viti. Raccontiamo com’è andato quell’anno in vigna.</p><a class="link-more" href="contacto.html" data-i18n="post.more">Chiedi più informazioni</a></div>
         </article>
-        <article class="split" id="james-suckling" style="padding-block:2.5rem;border-top:1px solid var(--linea)">
+        <article class="post split" id="james-suckling">
           <figure class="figure figure--wide"><img src="assets/img/hero.jpg" alt="" loading="lazy"></figure>
-          <div><span class="muted">Prensa</span><h2 style="margin-top:.4rem">Las puntuaciones de James Suckling</h2><p>El crítico James Suckling cató los vinos de la finca. Recogemos aquí sus notas y puntuaciones.</p><a class="link-more" href="contacto.html">Pedir más información</a></div>
+          <div><span class="muted" data-i18n="cat.press">Stampa</span><h2 data-i18n="post3.t">I punteggi di James Suckling</h2><p data-i18n="post3.x">Il critico James Suckling ha degustato i vini della tenuta. Qui raccogliamo le sue note e i punteggi.</p><a class="link-more" href="contacto.html" data-i18n="post.more">Chiedi più informazioni</a></div>
         </article>
       </div>
     </section>
   </main>
   <div id="site-footer"></div>
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

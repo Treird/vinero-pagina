@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="it" data-theme="day">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contacto · Scopone</title>
-  <meta name="description" content="Dirección, teléfono y email de Scopone en Montalcino.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem("scopone_theme")==="night"?"night":"day";var l=localStorage.getItem("scopone_lang");if(l==="es"||l==="en")d.lang=l;}catch(e){}})();</script>
+  <title>Contatti | Scopone</title>
+  <meta name="description" content="Indirizzo, telefono ed email di Scopone a Montalcino.">
   <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
   <meta name="theme-color" content="#3A271C">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -19,56 +20,57 @@
     <section class="page-hero">
       <div class="wrap">
         <div>
-          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a> / Contacto</nav>
-          <h1>Contacto</h1>
-          <p>Escríbenos, llámanos o ven a vernos a Montalcino.</p>
+          <nav class="crumbs" aria-label="Percorso" data-i18n-attr="aria-label:ui.crumbs"><a href="index.html" data-i18n="nav.home">Home</a> / <span data-i18n="ct.crumb">Contatti</span></nav>
+          <h1 data-i18n="ct.h1">Contatti</h1>
+          <p data-i18n="ct.sub">Scrivici, chiamaci o vieni a trovarci a Montalcino.</p>
         </div>
-        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema de Scopone"></div>
+        <div class="emblem3d emblem3d--sm" data-emblem aria-label="Emblema di Scopone" data-i18n-attr="aria-label:ui.emblem"></div>
       </div>
     </section>
     <section class="section">
       <div class="wrap contact-grid">
         <div>
           <dl class="contact-list">
-            <div><dt>Dirección</dt><dd>Località Podere Scopone, 180<br>53024 Montalcino (SI), Italia</dd></div>
-            <div><dt>Teléfono</dt><dd><a href="tel:+390577847144">+39 0577 847144</a></dd></div>
+            <div><dt data-i18n="ct.address">Indirizzo</dt><dd>Località Podere Scopone, 180<br>53024 Montalcino (SI), <span data-i18n="ct.country">Italia</span></dd></div>
+            <div><dt data-i18n="ct.phone">Telefono</dt><dd><a href="tel:+390577847144">+39 0577 847144</a></dd></div>
             <div><dt>Email</dt><dd><a href="mailto:info@winescopone.com">info@winescopone.com</a></dd></div>
           </dl>
           <form class="form" id="contact-form" novalidate>
-            <h2 style="font-size:var(--s2)">Escríbenos</h2>
+            <h2 style="font-size:var(--s2)" data-i18n="ct.write">Scrivici</h2>
             <div class="form-row">
-              <div class="field"><label for="m-name">Nombre</label><input id="m-name" name="name" autocomplete="name" required></div>
-              <div class="field"><label for="m-subject">Asunto</label>
-                <select id="m-subject" name="subject"><option>Información general</option><option>Pedidos y envíos</option><option>Visitas</option><option>Distribución y prensa</option></select></div>
+              <div class="field"><label for="m-name" data-i18n="f.name">Nome</label><input id="m-name" name="name" autocomplete="name" required></div>
+              <div class="field"><label for="m-subject" data-i18n="ct.subject">Oggetto</label>
+                <select id="m-subject" name="subject"><option data-i18n="ct.o1">Informazioni generali</option><option data-i18n="ct.o2">Ordini e spedizioni</option><option data-i18n="ct.o3">Visite</option><option data-i18n="ct.o4">Distribuzione e stampa</option></select></div>
             </div>
-            <div class="field"><label for="m-msg">Mensaje</label><textarea id="m-msg" name="msg" rows="5" required></textarea></div>
-            <button class="btn" type="submit">Abrir en mi email</button>
+            <div class="field"><label for="m-msg" data-i18n="ct.msg">Messaggio</label><textarea id="m-msg" name="msg" rows="5" required></textarea></div>
+            <button class="btn" type="submit" data-i18n="ct.send">Apri nella mia email</button>
           </form>
         </div>
-        <iframe class="map-frame" title="Mapa: Podere Scopone, Montalcino" loading="lazy"
-          src="https://www.google.com/maps?q=Podere%20Scopone%2C%20Montalcino%20SI&z=13&output=embed"></iframe>
+        <iframe class="map-frame" title="Mappa: Podere Scopone, Montalcino" loading="lazy" src="https://www.google.com/maps?q=Podere%20Scopone%2C%20Montalcino%20SI&z=13&output=embed" data-i18n-attr="title:ct.map"></iframe>
       </div>
     </section>
-    <section class="section section--calce" id="envios">
-      <div class="wrap split" style="align-items:start">
-        <div><h2>Envíos</h2><p class="lead">Italia y Unión Europea.</p></div>
+    <section class="section section--alt" id="envios">
+      <div class="wrap split split--top">
+        <div><h2 data-i18n="ct.ship.h">Spedizioni</h2><p class="lead" data-i18n="ct.ship.lead">Italia e Unione Europea.</p></div>
         <div>
-          <p>Coste de envío: 12 € por pedido, gratis a partir de 150 €. Las botellas viajan en cajas protegidas. Al confirmar la compra recibes un código para <a href="pedido.html">seguir tu pedido</a>.</p>
-          <p class="muted">La venta de alcohol está reservada a mayores de 18 años.</p>
+          <p data-i18n-html="ct.ship.p">Costo di spedizione: 12 € a ordine, gratuita da 150 €. Le bottiglie viaggiano in scatole protettive. Confermato l’acquisto ricevi un codice per <a href="pedido.html">seguire il tuo ordine</a>.</p>
+          <p class="muted" data-i18n="ct.ship.age">La vendita di alcolici è riservata ai maggiori di 18 anni.</p>
         </div>
       </div>
     </section>
   </main>
   <div id="site-footer"></div>
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/main.js"></script>
   <script>
     document.getElementById("contact-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var f = e.target, bad = Array.from(f.querySelectorAll("[required]")).find(function (i) { return !i.value.trim(); });
       if (bad) { bad.focus(); bad.reportValidity(); return; }
-      var body = f.msg.value + "\n\n" + f.name.value;
-      location.href = "mailto:info@winescopone.com?subject=" + encodeURIComponent(f.subject.value) + "&body=" + encodeURIComponent(body);
+      var subject = f.subject.options[f.subject.selectedIndex].text;
+      location.href = "mailto:info@winescopone.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(f.msg.value + "\n\n" + f.name.value);
     });
   </script>
 </body>

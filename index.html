@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="it" data-theme="day">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Scopone, Montalcino</title>
-  <meta name="description" content="Scopone: Brunello di Montalcino de altura entre Montalcino y Sant’Antimo, en el Val d’Orcia.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem("scopone_theme")==="night"?"night":"day";var l=localStorage.getItem("scopone_lang");if(l==="es"||l==="en")d.lang=l;}catch(e){}})();</script>
+  <title>Scopone | Montalcino</title>
+  <meta name="description" content="Scopone: Brunello di Montalcino d’altura tra Montalcino e Sant’Antimo, in Val d’Orcia.">
   <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
   <meta name="theme-color" content="#3A271C">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -16,70 +17,70 @@
 <body data-page="home" class="has-hero">
   <div id="site-header"></div>
   <main id="main">
-    <section class="hero" aria-label="Presentación">
-      <div class="hero__bg"><img src="assets/img/hero.jpg" alt="Hileras de viña en primavera bajo la colina de bosque de Scopone"></div>
+    <section class="hero" aria-label="Scopone">
+      <div class="hero__bg"><img src="assets/img/hero.jpg" alt="Filari di vigna in primavera sotto la collina boscosa di Scopone" fetchpriority="high" data-i18n-attr="alt:home.heroAlt"></div>
       <div class="hero__inner">
-        <div class="emblem3d" data-emblem aria-label="Emblema de Scopone"></div>
+        <div class="emblem3d" data-emblem aria-label="Emblema di Scopone" data-i18n-attr="aria-label:ui.emblem"></div>
         <h1 class="hero__title">
           <span class="hero__name">SCOPONE</span>
           <span class="hero__place">Montalcino</span>
         </h1>
-        <p class="hero__line">Sangiovese de altura entre Montalcino y Sant’Antimo.</p>
-        <div class="hero__cta" style="display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:.5rem">
-          <a class="btn btn--light" href="vinos.html">Descubrir los vinos</a>
-          <a class="btn btn--ghost" style="color:#fff;border-color:rgba(255,255,255,.6)" href="hospitalidad.html">Reservar una visita</a>
+        <p class="hero__line" data-i18n="home.line">Sangiovese d’altura tra Montalcino e Sant’Antimo.</p>
+        <div class="hero__cta btn-row">
+          <a class="btn btn--light" href="vinos.html" data-i18n="home.ctaWines">Scopri i vini</a>
+          <a class="btn btn--outline-light" href="hospitalidad.html" data-i18n="home.ctaVisit">Prenota una visita</a>
         </div>
       </div>
-      <a class="hero__scroll" href="#finca">Bajar<span></span></a>
+      <a class="hero__scroll" href="#finca"><b data-i18n="ui.scroll">Scorri</b><span></span></a>
     </section>
 
     <section class="section" id="finca">
       <div class="wrap">
         <div class="intro">
-          <p class="intro__statement">En Scopone, todo crece.</p>
+          <p class="intro__statement" data-i18n="home.motto">A Scopone, tutto cresce.</p>
           <div class="intro__text">
-            <p class="lead">La finca toma su nombre de un brezal de <em>Erica scoparia</em> en la parte sureste de la denominación, en pleno Val d’Orcia, Patrimonio de la Humanidad.</p>
-            <p>Aquí el bosque, el viñedo y la piedra conviven a unos 500 metros de altura. Trabajamos para que el vino cuente ese lugar con la menor intervención posible.</p>
+            <p class="lead" data-i18n-html="home.intro1">La tenuta prende il nome da una brughiera di <em>Erica scoparia</em> nella parte sud-orientale della denominazione, nel cuore della Val d’Orcia, Patrimonio dell’Umanità.</p>
+            <p data-i18n="home.intro2">Qui bosco, vigna e pietra convivono a circa 500 metri. Lavoriamo perché il vino racconti questo luogo con il minimo intervento possibile.</p>
           </div>
         </div>
         <dl class="facts">
-          <div><dt>500 m</dt><dd>de altitud sobre el nivel del mar</dd></div>
-          <div><dt>12 ha</dt><dd>de viñedo, plantado desde los años noventa</dd></div>
-          <div><dt>6–10 %</dt><dd>de pendiente, mirando al Monte Amiata</dd></div>
-          <div><dt>2018</dt><dd>primera añada de Brunello en el mercado</dd></div>
+          <div><dt>500 m</dt><dd data-i18n="fact.alt">di altitudine sul livello del mare</dd></div>
+          <div><dt>12 ha</dt><dd data-i18n="fact.ha">di vigneto, piantato dagli anni Novanta</dd></div>
+          <div><dt>6–10 %</dt><dd data-i18n="fact.slope">di pendenza, rivolta al Monte Amiata</dd></div>
+          <div><dt>2018</dt><dd data-i18n="fact.first">prima annata di Brunello sul mercato</dd></div>
         </dl>
       </div>
     </section>
 
-    <section class="section section--calce">
+    <section class="section section--alt">
       <div class="wrap split">
-        <figure class="figure"><img src="assets/img/collina.jpg" alt="Colina de bosque y viñas jóvenes sobre la finca" loading="lazy"></figure>
+        <figure class="figure"><img src="assets/img/collina.jpg" alt="Collina boscosa e giovani vigne sopra la tenuta" loading="lazy" data-i18n-attr="alt:home.story.alt"></figure>
         <div>
-          <h2>Historia y equipo</h2>
-          <p class="lead">Desde 2021 la finca está en manos de la familia Minari.</p>
-          <p>Cristina Minari dejó Bolonia para dirigir Scopone y dar continuidad a unas viñas plantadas en los años noventa, con una idea clara: tradición en el campo, precisión en la bodega.</p>
-          <a class="link-more" href="historia.html">Conocer la historia</a>
+          <h2 data-i18n="home.story.h">Storia e squadra</h2>
+          <p class="lead" data-i18n="home.story.lead">Dal 2021 la tenuta è guidata dalla famiglia Minari.</p>
+          <p data-i18n="home.story.p">Cristina Minari ha lasciato Bologna per guidare Scopone e dare continuità a vigne piantate negli anni Novanta, con un’idea chiara: tradizione in campagna, precisione in cantina.</p>
+          <a class="link-more" href="historia.html" data-i18n="home.story.link">Scopri la storia</a>
         </div>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap split split--reverse">
-        <figure class="figure"><img src="assets/img/filari.jpg" alt="Cepas de Sangiovese con los primeros brotes" loading="lazy"></figure>
+        <figure class="figure"><img src="assets/img/filari.jpg" alt="Viti di Sangiovese con i primi germogli" loading="lazy" data-i18n-attr="alt:home.vin.alt"></figure>
         <div>
-          <h2>Viñedos y parcelas</h2>
-          <p class="lead">Sangiovese sobre galestro y alberese.</p>
-          <p>Suelos pedregosos, una pendiente suave orientada al Monte Amiata y pequeñas parcelas de Merlot, Cabernet Sauvignon y Syrah junto al Sangiovese.</p>
-          <a class="link-more" href="vinedos.html">Ver viñedos y bodega</a>
+          <h2 data-i18n="home.vin.h">Vigneti e parcelle</h2>
+          <p class="lead" data-i18n="home.vin.lead">Sangiovese su galestro e alberese.</p>
+          <p data-i18n="home.vin.p">Suoli sassosi, una pendenza dolce rivolta al Monte Amiata e piccole parcelle di Merlot, Cabernet Sauvignon e Syrah accanto al Sangiovese.</p>
+          <a class="link-more" href="vinedos.html" data-i18n="home.vin.link">Vedi vigneti e cantina</a>
         </div>
       </div>
     </section>
 
-    <section class="section section--calce">
+    <section class="section section--alt">
       <div class="wrap">
         <div class="section-head">
-          <div><h2>Los vinos</h2><p>Brunello, Rosso y la selección de la finca.</p></div>
-          <a class="btn btn--ghost" href="tienda.html">Ir a la tienda</a>
+          <div><h2 data-i18n="home.wines.h">I vini</h2><p data-i18n="home.wines.p">Brunello, Rosso e la selezione della tenuta.</p></div>
+          <a class="btn btn--ghost" href="tienda.html" data-i18n="home.wines.cta">Vai allo shop</a>
         </div>
         <div class="wine-grid" data-wine-grid="brunello-2018,rosso-2021,toscana-igt" data-buy="false"></div>
       </div>
@@ -88,31 +89,33 @@
     <section class="section section--dark">
       <div class="wrap split">
         <div>
-          <h2>Ven a la finca</h2>
-          <p class="lead" style="color:#EADFD2">Paseo por la viña, visita a la bodega y cata de los vinos, con el Amiata delante.</p>
-          <p>Organizamos visitas con reserva para grupos pequeños y empresas. Dinos qué día te viene bien y te confirmamos disponibilidad.</p>
-          <a class="btn btn--light" href="hospitalidad.html">Reservar una visita</a>
+          <h2 data-i18n="home.visit.h">Vieni in tenuta</h2>
+          <p class="lead" data-i18n="home.visit.lead">Passeggiata in vigna, visita alla cantina e degustazione dei vini, con l’Amiata davanti.</p>
+          <p data-i18n="home.visit.p">Organizziamo visite su prenotazione per piccoli gruppi e aziende. Dicci che giorno preferisci e ti confermiamo la disponibilità.</p>
+          <a class="btn btn--light" href="hospitalidad.html" data-i18n="home.ctaVisit">Prenota una visita</a>
         </div>
-        <figure class="figure"><img src="assets/img/hero.jpg" alt="Calle de hierba entre las hileras de viña" loading="lazy" style="aspect-ratio:16/11"></figure>
+        <figure class="figure figure--wide"><img src="assets/img/hero.jpg" alt="Corridoio d’erba tra i filari" loading="lazy" data-i18n-attr="alt:home.visit.alt"></figure>
       </div>
     </section>
 
     <section class="section">
       <div class="wrap">
         <div class="section-head">
-          <div><h2>Diario</h2><p>Noticias de la finca, eventos y prensa.</p></div>
-          <a class="link-more" href="diario.html">Todas las entradas</a>
+          <div><h2 data-i18n="home.journal.h">Journal</h2><p data-i18n="home.journal.p">Notizie dalla tenuta, eventi e stampa.</p></div>
+          <a class="link-more" href="diario.html" data-i18n="home.journal.all">Tutti gli articoli</a>
         </div>
         <div class="teaser-grid">
-          <a class="teaser" href="diario.html#benvenuto-brunello"><img src="assets/img/collina.jpg" alt="" loading="lazy"><span class="muted">Eventos</span><h3>Benvenuto Brunello 2023</h3></a>
-          <a class="teaser" href="diario.html#cuatro-cepas"><img src="assets/img/filari.jpg" alt="" loading="lazy"><span class="muted">Vinos</span><h3>Cuatro cepas para el Brunello di Montalcino 2018</h3></a>
-          <a class="teaser" href="diario.html#james-suckling"><img src="assets/img/hero.jpg" alt="" loading="lazy" style="object-position:center 80%"><span class="muted">Prensa</span><h3>Las puntuaciones de James Suckling</h3></a>
+          <a class="teaser" href="diario.html#benvenuto-brunello"><img src="assets/img/collina.jpg" alt="" loading="lazy"><span class="muted" data-i18n="cat.events">Eventi</span><h3 data-i18n="post1.t">Benvenuto Brunello 2023</h3></a>
+          <a class="teaser" href="diario.html#cuatro-cepas"><img src="assets/img/filari.jpg" alt="" loading="lazy"><span class="muted" data-i18n="cat.wines">Vini</span><h3 data-i18n="post2.t">4 viti per il Brunello di Montalcino 2018</h3></a>
+          <a class="teaser" href="diario.html#james-suckling"><img src="assets/img/hero.jpg" alt="" loading="lazy" style="object-position:center 80%"><span class="muted" data-i18n="cat.press">Stampa</span><h3 data-i18n="post3.t">I punteggi di James Suckling</h3></a>
         </div>
       </div>
     </section>
   </main>
   <div id="site-footer"></div>
+  <script src="js/i18n.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/theme.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
