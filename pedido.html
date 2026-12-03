@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seguir mi pedido · Scopone</title>
+  <meta name="description" content="Consulta el estado de tu pedido de Scopone.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&family=Great+Vibes&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tienda">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Ruta"><a href="index.html">Inicio</a> / Seguir mi pedido</nav>
+          <h1>Seguir mi pedido</h1>
+          <p>Escribe el código que recibiste por email para ver dónde está tu caja.</p>
+        </div>
+        
+      </div>
+    </section>
+    <section class="section" style="padding-top:3rem">
+      <div class="wrap split" style="align-items:start">
+        <div class="track-box">
+          <form class="form" id="track-form" novalidate>
+            <div class="form-row">
+              <div class="field"><label for="t-code">Código de pedido</label><input id="t-code" name="code" placeholder="SCP-XXXXXX" autocomplete="off" required></div>
+              <div class="field"><label for="t-email">Email de la compra</label><input id="t-email" name="email" type="email" autocomplete="email"></div>
+            </div>
+            <button class="btn" type="submit">Buscar pedido</button>
+          </form>
+          <div id="track-result"></div>
+        </div>
+        <div>
+          <div id="my-orders" hidden>
+            <h2 style="font-size:var(--s2)">Pedidos hechos en este dispositivo</h2>
+            <ul class="my-orders"></ul>
+          </div>
+          <div class="notice" style="margin-top:2rem"><p>Demostración: el estado avanza solo (recibido, en preparación a los 2 minutos, enviado a los 5 y entregado a los 10) para que se vea el seguimiento. En la versión final lo actualizará la bodega desde su panel.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="js/data.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/orders.js"></script>
+</body>
+</html>
