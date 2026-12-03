@@ -89,19 +89,36 @@
   });
   form.people.addEventListener("input", renderTotal);
 
-  form.addEventListener("submit", (e) => {
+  const stObj = st;
+  const st_exp = () => st.exp, st_date = () => st.date, st_time = () => st.time;
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const out = form.querySelector("[data-booking-result]");
     if (!st.date || !st.time) { out.innerHTML = `<div class="notice"><p>${t("bk.pickDay")}</p></div>`; cal.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const bad = [...form.querySelectorAll("[required]")].find((i) => !i.checkValidity());
     if (bad) { bad.focus(); bad.reportValidity(); return; }
-    const code = "VIS-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     const data = Object.fromEntries(new FormData(form));
+    const A = window.ScoponeAuth;
+    const ses = A ? await A.ready : null;
+    if (ses && ses.session) {
+      const { data: row, error } = await A.client.from("bookings")
+        .insert({ experience: st_exp(), visit_date: iso(st_date()), visit_time: st_time(), people: Math.max(1, Math.min(6, +data.people || 1)), lang: data.lang })
+        .select("code").single();
+      if (error) { out.innerHTML = `<div class="notice notice--err"><p>${t("ac.err.generic")}</p></div>`; return; }
+      out.innerHTML = `<div class="notice notice--ok"><p>${t("bk.done", { code: escape(row.code), date: stObj.date.toLocaleDateString(locale(), { day: "numeric", month: "long" }), time: stObj.time, email: escape(ses.user.email) })}</p><p><a href="account.html#visite">${t("nav.account")}</a></p></div>`;
+      return;
+    }
+    const code = "VIS-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     const list = store.get("scopone_visits", []);
     list.push({ code, exp: st.exp, date: iso(st.date), time: st.time, ...data, at: new Date().toISOString() });
     store.set("scopone_visits", list);
-    out.innerHTML = `<div class="notice notice--ok"><p>${t("bk.done", { code, date: st.date.toLocaleDateString(locale(), { day: "numeric", month: "long" }), time: st.time, email: escape(data.email) })}</p></div>`;
+    out.innerHTML = `<div class="notice notice--ok"><p>${t("bk.done", { code, date: st.date.toLocaleDateString(locale(), { day: "numeric", month: "long" }), time: st.time, email: escape(data.email) })}</p><p>${t("ac.loginToBook")}</p></div>`;
   });
 
   renderCal(); renderSlots(); renderTotal();
+  if (window.ScoponeAuth) window.ScoponeAuth.ready.then((s) => {
+    if (!s.session) return;
+    if (!form.name.value) form.name.value = window.ScoponeAuth.displayName(s.user, s.profile);
+    if (!form.email.value) form.email.value = s.user.email;
+  });
 })();

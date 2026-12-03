@@ -28,6 +28,7 @@ La raíz (`index.html`) redirige a `/it/`, o al idioma que el visitante eligió 
 | `diario.html` | Noticias, eventos y prensa |
 | `tienda.html`, `checkout.html`, `pedido.html` | Tienda, compra y seguimiento de pedidos |
 | `contacto.html` | Contacto, mapa real con enlace a Google Maps, envíos |
+| `account.html` | Cuentas: acceso con Google o email, pedidos, visitas, club, datos, 2FA, exportar y borrar |
 | `cookie.html` | Política de cookies y privacidad (borrador) |
 | `creditos.html` | Autores y licencias de las fotos |
 
@@ -46,11 +47,18 @@ js/map.js           mapa OpenStreetMap con Leaflet (solo con consentimiento)
 js/booking.js       calendario de reservas
 js/parcels.js       mapa de parcelas
 js/club.js          inscripción al club
+js/config.js        URL y clave publicable de Supabase
+js/auth.js          cliente de Supabase compartido
+js/account.js       página de cuenta
+supabase/schema.sql tablas, reglas RLS y funciones de la base de datos
 assets/fonts/       Bodoni Moda, Hanken Grotesk, Great Vibes (OFL), alojadas en la web
 assets/img/         fotos de Wikimedia Commons con licencia libre (ver creditos.html)
 assets/vendor/      Leaflet 1.9.4
 sw.js, manifest     app instalable y funcionamiento sin conexión
 ```
+
+## Cuentas de usuario
+Ver [CONFIGURAR-CUENTAS.md](CONFIGURAR-CUENTAS.md): pasos en Supabase y Google Cloud, y qué protege cada capa.
 
 ## Pendiente para la versión final
 - Sustituir las fotos de archivo por fotos de la finca (y quitar los créditos que ya no se usen).

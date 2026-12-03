@@ -139,6 +139,7 @@
     bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
     menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>`,
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>`,
+    user: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 20c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg>`,
     chevron: `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 4.5 3 3 3-3"/></svg>`,
     moon: `<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>`,
     sun: `<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>`,
@@ -166,6 +167,27 @@
 
   const themeLabel = () => (document.documentElement.dataset.theme === "night" ? t("ui.toDay") : t("ui.toNight"));
 
+  // ¿Hay sesión? Se lee el token guardado por Supabase sin cargar la librería en cada página
+  function sessionUser() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (/^sb-.+-auth-token$/.test(k)) {
+          const v = JSON.parse(localStorage.getItem(k));
+          const u = v && (v.user || (v.currentSession && v.currentSession.user));
+          if (u) return u;
+        }
+      }
+    } catch (e) { /* */ }
+    return null;
+  }
+  function accountInner() {
+    const u = sessionUser();
+    if (!u) return icons.user;
+    const name = (u.user_metadata && (u.user_metadata.full_name || u.user_metadata.name)) || u.email || "?";
+    return `<span class="account-initial">${escape(name.trim().charAt(0).toUpperCase())}</span>`;
+  }
+
   function headerHTML() {
     const links = NAV.map(([href, key, k]) => {
       const current = k === page || parentOf[page] === k || (k === "tienda" && shopPages.includes(page));
@@ -181,7 +203,7 @@
           </a>
           <nav class="nav" id="nav" aria-label="${t("nav.main")}">
             <div class="nav__links">${links}</div>
-            <div class="nav__extras"><p>${t("ui.language")}</p>${segHTML()}</div>
+            <div class="nav__extras"><a class="btn btn--ghost" href="account.html">${t("nav.account")}</a><p>${t("ui.language")}</p>${segHTML()}</div>
           </nav>
           <div class="header-actions">
             <div class="lang lang--desktop">
@@ -191,6 +213,7 @@
               </ul>
             </div>
             <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="${themeLabel()}" title="${themeLabel()}">${icons.moon}${icons.sun}</button>
+            <a class="icon-btn account-btn" href="account.html" data-account-link aria-label="${t("ui.accountOpen")}" title="${t("ui.accountOpen")}">${accountInner()}</a>
             <button class="icon-btn" type="button" data-cart-open aria-label="${t("ui.cartOpen")}">
               ${icons.bag}<span class="cart-count" data-cart-count hidden>0</span>
             </button>
@@ -670,6 +693,11 @@
     closeCart(); closeLangMenu();
     if (document.getElementById("nav")?.classList.contains("is-open")) setMenu(false);
   });
+
+  document.addEventListener("auth:change", () => {
+    document.querySelectorAll("[data-account-link]").forEach((a) => { a.innerHTML = accountInner(); });
+  });
+  if (page === "account") document.querySelectorAll("[data-account-link]").forEach((a) => a.setAttribute("aria-current", "page"));
 
   document.addEventListener("theme:change", () => {
     const b = document.querySelector("[data-theme-toggle]");

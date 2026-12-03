@@ -84,6 +84,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
             <div class="field"><label for="cl-email">Email</label><input id="cl-email" name="email" type="email" autocomplete="email" required></div>
           </div>
           <label class="check"><input type="checkbox" name="age" required> <span>Confirmo que tengo 18 años o más y acepto las condiciones de venta.</span></label>
+          <div class="notice" data-auth-note hidden></div>
           <button class="btn" type="submit">Inscribirme</button>
           <div id="club-result" aria-live="polite"></div>
         </form>
@@ -98,6 +99,9 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
   <script src="../js/main.js"></script>
   <script src="../js/consent.js"></script>
   <script src="../js/weather.js"></script>
+  <script src="../assets/vendor/supabase/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
   <script src="../js/club.js"></script>
 </body>
 </html>

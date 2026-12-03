@@ -56,6 +56,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
           <div class="field"><label for="c-country">País</label><select id="c-country" name="country" autocomplete="country"><option value="it">Italia</option><option value="es">España</option><option value="fr">Francia</option><option value="de">Alemania</option><option value="at">Austria</option><option value="be">Bélgica</option><option value="nl">Países Bajos</option></select></div>
           <div class="field"><label for="c-notes">Notas para la entrega (opcional)</label><textarea id="c-notes" name="notes" rows="3"></textarea></div>
           <label class="check"><input type="checkbox" name="age" required> <span>Confirmo que tengo 18 años o más y acepto las condiciones de venta.</span></label>
+          <div class="notice" data-auth-note hidden></div>
           <div class="notice"><p>Prototipo: al confirmar no se realiza ningún cobro. El pago con tarjeta se conectará en la versión final.</p></div>
           <button class="btn" type="submit">Confirmar pedido</button>
         </form>
@@ -71,6 +72,9 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
   <script src="../js/main.js"></script>
   <script src="../js/consent.js"></script>
   <script src="../js/weather.js"></script>
+  <script src="../assets/vendor/supabase/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
   <script src="../js/orders.js"></script>
 </body>
 </html>

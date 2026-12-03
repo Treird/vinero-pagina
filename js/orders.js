@@ -56,9 +56,26 @@
     };
     renderSummary();
     document.addEventListener("cart:change", renderSummary);
+
+    // Con sesión: datos de envío del perfil y pedido guardado en la cuenta
+    const note = form.querySelector("[data-auth-note]");
+    const A = window.ScoponeAuth;
+    let authState = null;
+    if (A) A.ready.then((st) => {
+      authState = st;
+      if (st.session) {
+        const p = st.profile || {};
+        const set = (n, v) => { if (v && form[n] && !form[n].value) form[n].value = v; };
+        set("name", p.full_name || A.displayName(st.user, p)); set("email", st.user.email); set("phone", p.phone);
+        set("street", p.street); set("city", p.city); set("zip", p.zip);
+        note.innerHTML = `<p>${t("ac.loggedAs", { x: escape(st.user.email) })}</p>`;
+        if (!p.age_confirmed_at) note.innerHTML += `<p><a href="account.html">${t("ac.needAge")}</a></p>`;
+      } else note.innerHTML = `<p>${t("ac.loginToSave")}</p>`;
+      note.hidden = false;
+    });
     document.addEventListener("lang:change", renderSummary);
 
-    form.addEventListener("submit", (ev) => {
+    form.addEventListener("submit", async (ev) => {
       ev.preventDefault();
       form.querySelectorAll(".field-error").forEach((e) => e.remove());
       let ok = true;
@@ -77,6 +94,21 @@
 
       const data = Object.fromEntries(new FormData(form));
       const sel = form.country;
+      if (authState && authState.session) {
+        submit.disabled = true;
+        const ship = { name: data.name, phone: data.phone, street: data.street, city: data.city, zip: data.zip, country: sel.options[sel.selectedIndex].text, notes: data.notes };
+        const items = Cart.detailed().map((l) => ({ id: l.id, qty: l.qty }));
+        const { data: res, error } = await window.ScoponeAuth.client.rpc("place_order", { p_items: items, p_ship: ship });
+        submit.disabled = false;
+        if (error) {
+          note.innerHTML = `<p>${/age/i.test(error.message || "") ? `<a href="account.html">${t("ac.needAge")}</a>` : t("ac.err.generic")}</p>`;
+          note.hidden = false; note.scrollIntoView({ behavior: "smooth", block: "center" });
+          return;
+        }
+        Cart.clear();
+        window.location.href = `pedido.html?codigo=${encodeURIComponent(res[0].code)}&nuevo=1`;
+        return;
+      }
       const order = {
         code: newCode(),
         createdAt: new Date().toISOString(),
@@ -101,7 +133,7 @@
 
     const renderOrder = (order, isNew) => {
       shown = { order, isNew };
-      const idx = statusIndex(order);
+      const idx = order.cloud ? order.statusIdx : statusIndex(order);
       const bottles = order.items.reduce((s, i) => s + i.qty, 0);
       const a = order.address;
       out.innerHTML = `
@@ -128,7 +160,16 @@
       out.innerHTML = `<div class="notice" style="margin-top:2rem"><p>${t("tr.notFound", { code: code ? `<strong>${escape(code.toUpperCase())}</strong>` : t("tr.indicated") })}</p></div>`;
     };
 
-    const find = (code, email) => orders().find((o) => o.code === code.trim().toUpperCase() && (!email || o.customer.email === email.trim().toLowerCase()));
+    // pedidos de la cuenta (base de datos) convertidos al mismo formato que los de demo
+    let cloud = [];
+    const STATUS_IDX = { received: 0, preparing: 1, shipped: 2, delivered: 3 };
+    const fromDb = (o, email) => ({
+      code: o.code, createdAt: o.created_at, cloud: true, statusIdx: STATUS_IDX[o.status] ?? 0,
+      customer: { email }, address: { street: o.ship_street || "", zip: o.ship_zip || "", city: o.ship_city || "", country: o.ship_country || "" },
+      items: o.items, totals: { total: +o.total }
+    });
+    const find = (code, email) => cloud.find((o) => o.code === code.trim().toUpperCase()) ||
+      orders().find((o) => o.code === code.trim().toUpperCase() && (!email || o.customer.email === email.trim().toLowerCase()));
 
     trackForm.addEventListener("submit", (ev) => {
       ev.preventDefault();
@@ -138,23 +179,33 @@
     });
 
     const params = new URLSearchParams(location.search);
-    if (params.get("codigo")) {
+    const openFromUrl = () => {
+      if (!params.get("codigo")) return;
       const o = find(params.get("codigo"));
-      if (o) { trackForm.code.value = o.code; trackForm.email.value = o.customer.email; renderOrder(o, params.get("nuevo") === "1"); }
-    }
+      if (o) { trackForm.code.value = o.code; trackForm.email.value = o.customer.email || ""; renderOrder(o, params.get("nuevo") === "1"); }
+    };
+    openFromUrl();
 
     const renderMine = () => {
-      const list = orders();
+      const list = cloud.concat(orders());
       if (!list.length || !mine) return;
       mine.hidden = false;
       mine.querySelector("ul").innerHTML = list.map((o) =>
         `<li><button type="button" data-code="${escape(o.code)}"><span>${escape(o.code)}</span><span class="muted">${fmtDate(o.createdAt)}, ${euro(o.totals.total)}</span></button></li>`).join("");
     };
     renderMine();
+    if (window.ScoponeAuth) window.ScoponeAuth.ready.then(async (st) => {
+      if (!st.session) return;
+      const { data } = await window.ScoponeAuth.client.from("orders")
+        .select("code,status,total,items,created_at,ship_street,ship_city,ship_zip,ship_country").order("created_at", { ascending: false });
+      cloud = (data || []).map((o) => fromDb(o, st.user.email));
+      const h = mine && mine.querySelector("h2"); if (h && cloud.length) h.textContent = t("ac.myOrdersCloud");
+      renderMine(); openFromUrl();
+    });
     mine && mine.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-code]"); if (!b) return;
       const o = find(b.dataset.code);
-      trackForm.code.value = o.code; trackForm.email.value = o.customer.email;
+      trackForm.code.value = o.code; trackForm.email.value = o.customer.email || "";
       renderOrder(o, false);
       out.scrollIntoView({ behavior: "smooth", block: "start" });
     });

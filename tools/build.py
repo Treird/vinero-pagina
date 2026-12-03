@@ -5,13 +5,15 @@ import os, re, json, sys, html as H
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from strings import S
 from strings2 import S2, S2_OVERRIDE
-S = dict(S); S.update(S2); S.update(S2_OVERRIDE)
+from strings3 import S3
+S = dict(S); S.update(S2); S.update(S2_OVERRIDE); S.update(S3)
 
 OUT = os.path.dirname(HERE)
 BASE = "https://treird.github.io/vinero-pagina/"
 LANGS = ["it", "es", "en"]
 CREDITS = json.load(open(os.path.join(HERE, "credits.json")))
 LAT, LNG = 43.0366983, 11.5118602
+AUTH = ["../assets/vendor/supabase/supabase.js", "config.js", "auth.js"]
 GMAPS = f"https://www.google.com/maps/search/?api=1&query={LAT}%2C{LNG}"
 
 def tr(key, lang):
@@ -46,7 +48,7 @@ def page(fname, key, body, hero=False, scripts=(), body_cls=""):
     for lang in LANGS:
         alts = "\n".join(f'  <link rel="alternate" hreflang="{l}" href="{BASE}{l}/{fname}">' for l in LANGS)
         cls = " ".join(x for x in ["has-hero" if hero else "", body_cls] if x)
-        sc = "".join(f'\n  <script src="../js/{s}"></script>' if s.endswith(".js") else "\n" + s for s in scripts)
+        sc = "".join((f'\n  <script src="{s}"></script>' if s.startswith("../") else f'\n  <script src="../js/{s}"></script>') if s.endswith(".js") else "\n" + s for s in scripts)
         doc = f'''<!DOCTYPE html>
 <html lang="{lang}" data-theme="day">
 <head>
@@ -503,7 +505,7 @@ page("hospitalidad.html", "hospitalidad",
         <div><h2>{{{{map.title}}}}</h2><p class="lead">{{{{map.lead}}}}</p><p class="muted">{{{{map.coords}}}}: {LAT:.5f}, {LNG:.5f}</p></div>
         {MAP()}
       </div>
-    </section>''', scripts=["booking.js", "map.js"])
+    </section>''', scripts=AUTH + ["booking.js", "map.js"])
 
 # ================= CLUB =================
 tiers = [("t1", 190), ("t2", 420), ("t3", 890)]
@@ -539,11 +541,12 @@ page("club.html", "club",
             <div class="field"><label for="cl-email">{{{{f.email}}}}</label><input id="cl-email" name="email" type="email" autocomplete="email" required></div>
           </div>
           <label class="check"><input type="checkbox" name="age" required> <span>{{{{co.age}}}}</span></label>
+          <div class="notice" data-auth-note hidden></div>
           <button class="btn" type="submit">{{{{club.form.send}}}}</button>
           <div id="club-result" aria-live="polite"></div>
         </form>
       </div>
-    </section>''', scripts=["club.js"])
+    </section>''', scripts=AUTH + ["club.js"])
 
 # ================= DIARIO =================
 posts = [("benvenuto-brunello", "cat.events", "post1", "montalcino"), ("cuatro-cepas", "cat.wines", "post2", "uva2"), ("james-suckling", "cat.press", "post3", "calici")]
@@ -590,12 +593,13 @@ page("checkout.html", "checkout",
           <div class="field"><label for="c-country">{{{{co.country}}}}</label><select id="c-country" name="country" autocomplete="country">{countries}</select></div>
           <div class="field"><label for="c-notes">{{{{co.notes}}}}</label><textarea id="c-notes" name="notes" rows="3"></textarea></div>
           <label class="check"><input type="checkbox" name="age" required> <span>{{{{co.age}}}}</span></label>
+          <div class="notice" data-auth-note hidden></div>
           <div class="notice"><p>{{{{co.proto}}}}</p></div>
           <button class="btn" type="submit">{{{{co.submit}}}}</button>
         </form>
         <aside class="summary" id="summary" aria-label="[[co.summaryLabel]]"></aside>
       </div>
-    </section>''', scripts=["orders.js"])
+    </section>''', scripts=AUTH + ["orders.js"])
 
 page("pedido.html", "pedido", page_hero("tr.crumb", "tr.h1", "tr.sub", emblem=False) + '''
     <section class="section section--tight-top">
@@ -618,7 +622,7 @@ page("pedido.html", "pedido", page_hero("tr.crumb", "tr.h1", "tr.sub", emblem=Fa
           <div class="notice" style="margin-top:2rem"><p>{{tr.demo}}</p></div>
         </div>
       </div>
-    </section>''', scripts=["orders.js"])
+    </section>''', scripts=AUTH + ["orders.js"])
 
 # ================= CONTACTO =================
 page("contacto.html", "contacto", page_hero("ct.crumb", "ct.h1", "ct.sub", "cipressi") + f'''
@@ -666,7 +670,7 @@ page("contacto.html", "contacto", page_hero("ct.crumb", "ct.h1", "ct.sub", "cipr
 
 # ================= COOKIES / PRIVACY =================
 rows = [("scopone_cart", "pol.k.cart", "pol.until"), ("scopone_lang", "pol.k.lang", "pol.until"), ("scopone_theme", "pol.k.theme", "pol.until"),
-        ("scopone_age_ok", "pol.k.age", "pol.until"), ("scopone_consent", "pol.k.consent", "pol.6m"), ("scopone_orders, scopone_visits, scopone_club", "pol.k.orders", "pol.until")]
+        ("scopone_age_ok", "pol.k.age", "pol.until"), ("scopone_consent", "pol.k.consent", "pol.6m"), ("scopone_orders, scopone_visits, scopone_club", "pol.k.orders", "pol.until"), ("sb-…-auth-token", "pol.k.session", "pol.untilLogout")]
 rows_html = "".join(f"<tr><td><code>{n}</code></td><td>{{{{{p}}}}}</td><td>{{{{{d}}}}}</td></tr>" for n, p, d in rows)
 page("cookie.html", "cookie", page_hero("pol.crumb", "pol.h1", "pol.sub", emblem=False) + f'''
     <section class="section section--tight-top">
@@ -675,6 +679,8 @@ page("cookie.html", "cookie", page_hero("pol.crumb", "pol.h1", "pol.sub", emblem
         <h2>{{{{pol.h.store}}}}</h2>
         <p>{{{{pol.store.p}}}}</p>
         <div class="table-wrap"><table class="table"><thead><tr><th>{{{{pol.th.name}}}}</th><th>{{{{pol.th.purpose}}}}</th><th>{{{{pol.th.duration}}}}</th></tr></thead><tbody>{rows_html}</tbody></table></div>
+        <h2>{{{{pol.h.account}}}}</h2>
+        <p>{{{{pol.account.p}}}}</p>
         <h2>{{{{pol.h.ext}}}}</h2>
         <p>{{{{pol.ext.p}}}}</p>
         <h2>{{{{pol.h.change}}}}</h2>
@@ -696,6 +702,139 @@ page("creditos.html", "creditos", page_hero("cr.crumb", "cr.h1", "cr.sub", emble
         <p class="muted" style="margin-top:2.5rem">{{{{cr.fonts}}}}</p>
       </div>
     </section>''')
+
+
+# ================= CUENTA =================
+page("account.html", "account", page_hero("ac.crumb", "ac.h1", "ac.sub", emblem=False) + """
+    <section class="section section--tight-top paper">
+      <div class="wrap" data-account>
+        <p class="muted" data-view="loading">{{ac.loading}}</p>
+
+        <div class="auth" data-view="auth" hidden>
+          <div class="auth__card">
+            <div class="auth__tabs" role="tablist">
+              <button type="button" role="tab" data-tab="login" aria-selected="true">{{ac.tabLogin}}</button>
+              <button type="button" role="tab" data-tab="signup" aria-selected="false">{{ac.tabSignup}}</button>
+            </div>
+            <button type="button" class="btn btn--google" data-google>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.2 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.8 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12Z"/></svg>
+              {{ac.google}}</button>
+            <p class="auth__or"><span>{{ac.or}}</span></p>
+
+            <form class="form" data-form="login" novalidate>
+              <div class="field"><label for="l-email">{{ac.email}}</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="field"><label for="l-pw">{{ac.password}}</label><input id="l-pw" name="password" type="password" autocomplete="current-password" required></div>
+              <button class="btn" type="submit">{{ac.login}}</button>
+              <div class="auth__links"><button type="button" class="linkbtn" data-go="forgot">{{ac.forgot}}</button><button type="button" class="linkbtn" data-magic>{{ac.magic}}</button></div>
+            </form>
+
+            <form class="form" data-form="signup" novalidate hidden>
+              <div class="field"><label for="s-name">{{ac.name}}</label><input id="s-name" name="name" autocomplete="name" required maxlength="120"></div>
+              <div class="field"><label for="s-email">{{ac.email}}</label><input id="s-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="field"><label for="s-pw">{{ac.password}}</label><input id="s-pw" name="password" type="password" autocomplete="new-password" minlength="10" required>
+                <div class="pw-meter" aria-hidden="true"><i></i></div><small data-pw-label>{{ac.pwHint}}</small></div>
+              <label class="check"><input type="checkbox" name="age" required> <span>{{ac.age}}</span></label>
+              <label class="check"><input type="checkbox" name="marketing"> <span>{{ac.marketing}}</span></label>
+              <p class="small muted">{{ac.privacyNote}}</p>
+              <button class="btn" type="submit">{{ac.signup}}</button>
+            </form>
+
+            <form class="form" data-form="forgot" novalidate hidden>
+              <h2>{{ac.forgotH}}</h2><p class="muted">{{ac.forgotP}}</p>
+              <div class="field"><label for="f-email">{{ac.email}}</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+              <button class="btn" type="submit">{{ac.sendLink}}</button>
+              <button type="button" class="linkbtn" data-go="login">{{ac.back}}</button>
+            </form>
+
+            <form class="form" data-form="reset" novalidate hidden>
+              <h2>{{ac.resetH}}</h2>
+              <div class="field"><label for="r-pw">{{ac.newPw}}</label><input id="r-pw" name="password" type="password" autocomplete="new-password" minlength="10" required><small>{{ac.pwHint}}</small></div>
+              <div class="field"><label for="r-pw2">{{ac.password2}}</label><input id="r-pw2" name="password2" type="password" autocomplete="new-password" minlength="10" required></div>
+              <button class="btn" type="submit">{{ac.savePw}}</button>
+            </form>
+
+            <form class="form" data-form="mfa" novalidate hidden>
+              <h2>{{ac.mfaH}}</h2><p class="muted">{{ac.mfaP}}</p>
+              <div class="field"><label for="m-code">{{ac.code}}</label><input id="m-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+              <button class="btn" type="submit">{{ac.verify}}</button>
+              <button type="button" class="linkbtn" data-logout>{{ac.logout}}</button>
+            </form>
+
+            <div class="auth__msg" data-msg aria-live="polite"></div>
+            <p class="auth__secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>{{ac.secureNote}}</p>
+          </div>
+          <figure class="auth__media figure">""" + img("cipressi", "", "(max-width: 900px) 100vw, 40vw") + """</figure>
+        </div>
+
+        <div class="dash" data-view="dash" hidden>
+          <div class="dash__head">
+            <h2 data-hello></h2>
+            <button type="button" class="btn btn--ghost btn--sm" data-logout>{{ac.logout}}</button>
+          </div>
+          <div class="notice" data-age-banner hidden><p>{{ac.ageMissing}}</p><button type="button" class="btn btn--sm" data-age-confirm>{{ac.ageConfirm}}</button></div>
+          <nav class="dash__nav" aria-label="[[ac.h1]]">
+            <a href="#ordini" data-sec="orders">{{ac.s.orders}}</a><a href="#visite" data-sec="visits">{{ac.s.visits}}</a><a href="#club" data-sec="club">{{ac.s.club}}</a><a href="#dati" data-sec="profile">{{ac.s.profile}}</a><a href="#sicurezza" data-sec="security">{{ac.s.security}}</a><a href="#privacy" data-sec="privacy">{{ac.s.privacy}}</a>
+          </nav>
+          <section class="dash__sec" id="ordini"><h3>{{ac.s.orders}}</h3><div data-list="orders"></div></section>
+          <section class="dash__sec" id="visite"><h3>{{ac.s.visits}}</h3><div data-list="visits"></div></section>
+          <section class="dash__sec" id="club"><h3>{{ac.s.club}}</h3><div data-list="club"></div></section>
+          <section class="dash__sec" id="dati"><h3>{{ac.s.profile}}</h3>
+            <form class="form" data-form="profile" novalidate>
+              <div class="form-row">
+                <div class="field"><label for="p-name">{{ac.name}}</label><input id="p-name" name="full_name" autocomplete="name" maxlength="120"></div>
+                <div class="field"><label for="p-phone">{{ac.phone}}</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
+              </div>
+              <div class="field"><label for="p-street">{{ac.street}}</label><input id="p-street" name="street" autocomplete="street-address" maxlength="200"></div>
+              <div class="form-row">
+                <div class="field"><label for="p-city">{{ac.city}}</label><input id="p-city" name="city" autocomplete="address-level2" maxlength="100"></div>
+                <div class="field"><label for="p-zip">{{ac.zip}}</label><input id="p-zip" name="zip" autocomplete="postal-code" maxlength="20"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label for="p-country">{{ac.country}}</label><input id="p-country" name="country" autocomplete="country-name" maxlength="60"></div>
+                <div class="field"><label for="p-lang">{{ac.lang}}</label><select id="p-lang" name="lang"><option value="it">Italiano</option><option value="es">Español</option><option value="en">English</option></select></div>
+              </div>
+              <label class="check"><input type="checkbox" name="marketing_opt_in"> <span>{{ac.marketing}}</span></label>
+              <button class="btn" type="submit">{{ac.save}}</button>
+            </form>
+          </section>
+          <section class="dash__sec" id="sicurezza"><h3>{{ac.s.security}}</h3>
+            <div class="sec-block" data-pw-block>
+              <h4>{{ac.changePw}}</h4>
+              <form class="form form--inline" data-form="changepw" novalidate>
+                <div class="field"><label for="c-pw">{{ac.newPw}}</label><input id="c-pw" name="password" type="password" autocomplete="new-password" minlength="10" required></div>
+                <button class="btn btn--ghost" type="submit">{{ac.savePw}}</button>
+              </form>
+            </div>
+            <p class="muted" data-google-note hidden>{{ac.googleAccount}}</p>
+            <div class="sec-block">
+              <h4>{{ac.mfa}}</h4>
+              <p class="muted" data-mfa-status></p>
+              <div data-mfa-setup hidden>
+                <p>{{ac.mfaScan}}</p>
+                <div class="mfa-qr" data-mfa-qr></div>
+                <p class="small">{{ac.mfaSecret}} <code data-mfa-secret></code></p>
+                <form class="form form--inline" data-form="mfaenroll" novalidate>
+                  <div class="field"><label for="e-code">{{ac.code}}</label><input id="e-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></div>
+                  <button class="btn" type="submit">{{ac.verify}}</button>
+                </form>
+              </div>
+              <button type="button" class="btn btn--ghost btn--sm" data-mfa-toggle></button>
+            </div>
+            <div class="sec-block"><button type="button" class="btn btn--ghost btn--sm" data-logout-all>{{ac.logoutAll}}</button></div>
+          </section>
+          <section class="dash__sec" id="privacy"><h3>{{ac.s.privacy}}</h3>
+            <div class="sec-block"><h4>{{ac.export}}</h4><p class="muted">{{ac.exportP}}</p><button type="button" class="btn btn--ghost btn--sm" data-export>{{ac.export}}</button></div>
+            <div class="sec-block sec-block--danger"><h4>{{ac.delete}}</h4><p class="muted">{{ac.deleteP}}</p>
+              <form class="form form--inline" data-form="delete" novalidate>
+                <div class="field"><label for="d-word" data-delete-label></label><input id="d-word" name="word" autocomplete="off" required></div>
+                <button class="btn btn--danger" type="submit">{{ac.delete}}</button>
+              </form>
+            </div>
+          </section>
+          <div class="auth__msg" data-dash-msg aria-live="polite"></div>
+        </div>
+      </div>
+    </section>""", scripts=AUTH + ["account.js"])
 
 # ================= RAÍZ: redirección =================
 with open(f"{OUT}/index.html", "w", encoding="utf-8") as f:
