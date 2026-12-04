@@ -18,6 +18,15 @@
   ];
 
   const orders = () => store.get(KEY, []);
+
+  // Pago con Stripe: pide a la Edge Function la página de pago y redirige
+  async function goPay(code) {
+    const A = window.ScoponeAuth;
+    const { data, error } = await A.client.functions.invoke("create-checkout", { body: { code, lang: window.Scopone.lang() } });
+    if (error || !data || !data.url) throw error || new Error("no url");
+    window.Scopone.toast(t("pay.redirect"));
+    location.href = data.url;
+  }
   const fmtDate = (iso) => new Date(iso).toLocaleString(locale(), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
   function newCode() {
@@ -63,6 +72,11 @@
     let authState = null;
     if (A) A.ready.then((st) => {
       authState = st;
+      if (A.payments === "stripe") {
+        form.querySelector("[data-pay-note]").hidden = false;
+        form.querySelector("[data-proto-note]").hidden = true;
+        if (st.session) submit.textContent = t("co.submitPay");
+      }
       if (st.session) {
         const p = st.profile || {};
         const set = (n, v) => { if (v && form[n] && !form[n].value) form[n].value = v; };
@@ -106,6 +120,10 @@
           return;
         }
         Cart.clear();
+        if (window.ScoponeAuth.payments === "stripe") {
+          try { await goPay(res[0].code); return; }
+          catch (e) { window.location.href = `pedido.html?codigo=${encodeURIComponent(res[0].code)}&nuevo=1&payerr=1`; return; }
+        }
         window.location.href = `pedido.html?codigo=${encodeURIComponent(res[0].code)}&nuevo=1`;
         return;
       }
@@ -141,8 +159,10 @@
         <article class="order-card" aria-live="polite">
           <div class="order-card__head">
             <h2>${escape(order.code)}</h2>
-            <span class="status-pill">${t(STEPS[idx].key)}</span>
+            <span class="btn-row" style="gap:.5rem">${order.cloud ? `<span class="pill pill--pay-${escape(order.payment)}">${t("pay." + order.payment)}</span>` : ""}<span class="status-pill">${order.cancelled ? t("ac.st.cancelled") : t(STEPS[idx].key)}</span></span>
           </div>
+          ${order.cloud && order.payment === "unpaid" && !order.cancelled && window.ScoponeAuth && window.ScoponeAuth.payments === "stripe" ? `<p style="margin-top:1rem"><button class="btn btn--gold" type="button" data-pay="${escape(order.code)}">${t("pay.now")}</button></p>` : ""}
+          ${order.tracking ? `<p><a class="link-more" href="${escape(order.tracking)}" target="_blank" rel="noopener">${t("bo.tracking")}</a></p>` : ""}
           <p class="muted" style="margin:.4rem 0 0">${t("tr.placed", { date: fmtDate(order.createdAt), n: bottles, total: euro(order.totals.total) })}</p>
           <ol class="timeline">
             ${STEPS.map((s, i) => `<li class="${i <= idx ? "is-done" : ""} ${i === idx ? "is-current" : ""}">
@@ -164,7 +184,7 @@
     let cloud = [];
     const STATUS_IDX = { received: 0, preparing: 1, shipped: 2, delivered: 3 };
     const fromDb = (o, email) => ({
-      code: o.code, createdAt: o.created_at, cloud: true, statusIdx: STATUS_IDX[o.status] ?? 0,
+      code: o.code, createdAt: o.created_at, cloud: true, statusIdx: STATUS_IDX[o.status] ?? 0, payment: o.payment_status, cancelled: o.status === "cancelled", tracking: o.tracking_url,
       customer: { email }, address: { street: o.ship_street || "", zip: o.ship_zip || "", city: o.ship_city || "", country: o.ship_country || "" },
       items: o.items, totals: { total: +o.total }
     });
@@ -179,6 +199,13 @@
     });
 
     const params = new URLSearchParams(location.search);
+    const flash = params.get("pagato") ? t("pay.thanks") : params.get("annullato") ? t("pay.cancelled") : params.get("payerr") ? t("pay.error") : "";
+    if (flash) out.insertAdjacentHTML("beforebegin", `<div class="notice notice--ok" style="margin-top:2rem"><p>${flash}</p></div>`);
+    out.addEventListener("click", async (ev) => {
+      const b = ev.target.closest("[data-pay]"); if (!b) return;
+      b.disabled = true;
+      try { await goPay(b.dataset.pay); } catch (e) { b.disabled = false; window.Scopone.toast(t("pay.error")); }
+    });
     const openFromUrl = () => {
       if (!params.get("codigo")) return;
       const o = find(params.get("codigo"));
@@ -197,10 +224,11 @@
     if (window.ScoponeAuth) window.ScoponeAuth.ready.then(async (st) => {
       if (!st.session) return;
       const { data } = await window.ScoponeAuth.client.from("orders")
-        .select("code,status,total,items,created_at,ship_street,ship_city,ship_zip,ship_country").order("created_at", { ascending: false });
+        .select("code,status,payment_status,tracking_url,total,items,created_at,ship_street,ship_city,ship_zip,ship_country").order("created_at", { ascending: false });
       cloud = (data || []).map((o) => fromDb(o, st.user.email));
       const h = mine && mine.querySelector("h2"); if (h && cloud.length) h.textContent = t("ac.myOrdersCloud");
       renderMine(); openFromUrl();
+      if (params.get("pagato") && !params.get("r") && cloud.some((o) => o.payment === "unpaid")) setTimeout(() => location.replace(location.href + "&r=1"), 5000);
     });
     mine && mine.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-code]"); if (!b) return;

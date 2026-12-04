@@ -57,6 +57,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
             <form class="form" data-form="login" novalidate>
               <div class="field"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
               <div class="field"><label for="l-pw">Password</label><input id="l-pw" name="password" type="password" autocomplete="current-password" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Sign in</button>
               <div class="auth__links"><button type="button" class="linkbtn" data-go="forgot">Forgot your password?</button><button type="button" class="linkbtn" data-magic>Email me a sign-in link</button></div>
             </form>
@@ -69,12 +70,14 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
               <label class="check"><input type="checkbox" name="age" required> <span>I am at least 18 (required to buy wine)</span></label>
               <label class="check"><input type="checkbox" name="marketing"> <span>Send me news from the estate and new vintages (optional)</span></label>
               <p class="small muted">By creating an account you accept the data processing described in the <a href="cookie.html">privacy policy</a>.</p>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Create account</button>
             </form>
 
             <form class="form" data-form="forgot" novalidate hidden>
               <h2>Reset your password</h2><p class="muted">We will send you a link to choose a new one.</p>
               <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Send link</button>
               <button type="button" class="linkbtn" data-go="login">Back to sign in</button>
             </form>
@@ -102,7 +105,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
         <div class="dash" data-view="dash" hidden>
           <div class="dash__head">
             <h2 data-hello></h2>
-            <button type="button" class="btn btn--ghost btn--sm" data-logout>Sign out</button>
+            <div class="btn-row"><a class="btn btn--gold btn--sm" href="bodega.html" data-winery-link hidden>Winery dashboard</a><button type="button" class="btn btn--ghost btn--sm" data-logout>Sign out</button></div>
           </div>
           <div class="notice" data-age-banner hidden><p>Confirm you are at least 18 to be able to buy wine.</p><button type="button" class="btn btn--sm" data-age-confirm>I confirm I am 18 or older</button></div>
           <nav class="dash__nav" aria-label="My account">

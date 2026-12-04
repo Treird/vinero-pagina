@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("scopone_theme")}catch(e){}
+if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Rome",hour:"numeric",hourCycle:"h23"}).format(new Date());t=(h<7||h>=19)?"night":"day";d.dataset.auto="1"}d.dataset.theme=t;})();</script>
+  <title>Pannello della cantina | Scopone</title>
+  <meta name="description" content="Gestione di ordini, visite e soci del club.">
+  <meta name="robots" content="noindex, nofollow"><!-- prototipo: quitar al publicar en el dominio real -->
+  <link rel="canonical" href="https://treird.github.io/vinero-pagina/it/bodega.html">
+  <link rel="alternate" hreflang="it" href="https://treird.github.io/vinero-pagina/it/bodega.html">
+  <link rel="alternate" hreflang="es" href="https://treird.github.io/vinero-pagina/es/bodega.html">
+  <link rel="alternate" hreflang="en" href="https://treird.github.io/vinero-pagina/en/bodega.html">
+  <link rel="alternate" hreflang="x-default" href="https://treird.github.io/vinero-pagina/it/bodega.html">
+  <meta property="og:title" content="Pannello della cantina | Scopone">
+  <meta property="og:description" content="Gestione di ordini, visite e soci del club.">
+  <meta property="og:image" content="https://treird.github.io/vinero-pagina/assets/img/hero.jpg">
+  <meta name="theme-color" content="#3A271C">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="preload" href="../assets/fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body data-page="bodega">
+  <div id="site-header"></div>
+  <main id="main">
+    <section class="page-hero">
+      
+      <div class="wrap">
+        <div>
+          <nav class="crumbs" aria-label="Percorso"><a href="index.html">Scopone</a> / <span>Cantina</span></nav>
+          <h1>Pannello della cantina</h1>
+          <p>Ordini, visite e soci del club. Visibile solo al personale di Scopone.</p>
+        </div>
+        
+      </div>
+    </section>
+    <section class="section section--tight-top">
+      <div class="wrap" data-bodega>
+        <p class="muted" data-bview="loading">Caricamento…</p>
+        <div class="notice" data-bview="login" hidden><p>Accedi con il tuo account della cantina per continuare.</p><a class="btn btn--sm" href="account.html">Accedi</a></div>
+        <div class="notice notice--err" data-bview="forbidden" hidden><p>Questa sezione è riservata al personale della cantina.</p><p class="small muted">Per dare accesso a una persona della cantina, segui il punto 6 di CONFIGURAR-CUENTAS.md.</p></div>
+        <div data-bview="panel" hidden>
+          <div class="notice" data-mfa-warn hidden><p>Puoi consultare tutto, ma per modificare stati serve la verifica in due passaggi. Attivala o entra con il codice in <a href="account.html#sicurezza">Il mio account</a>.</p></div>
+          <div class="kpis" data-kpis></div>
+          <div class="bo-tabs" role="tablist">
+            <button type="button" role="tab" data-btab="orders" aria-selected="true">Ordini</button>
+            <button type="button" role="tab" data-btab="visits" aria-selected="false">Visite</button>
+            <button type="button" role="tab" data-btab="club" aria-selected="false">Club</button>
+            <button type="button" role="tab" data-btab="log" aria-selected="false">Attività</button>
+          </div>
+          <div class="bo-tools">
+            <label class="sr-only" for="bo-q">Cerca codice, nome o email</label><input id="bo-q" type="search" placeholder="Cerca codice, nome o email" data-bq>
+            <label class="sr-only" for="bo-f">Filtra</label><select id="bo-f" data-bf></select>
+            <button type="button" class="btn btn--ghost btn--sm" data-brefresh>Aggiorna</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-bexport>Esporta CSV</button>
+          </div>
+          <div data-bpanel="orders"></div>
+          <div data-bpanel="visits" hidden></div>
+          <div data-bpanel="club" hidden></div>
+          <div data-bpanel="log" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="../js/i18n.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/qr.js"></script>
+  <script src="../js/theme.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/consent.js"></script>
+  <script src="../js/weather.js"></script>
+  <script src="../assets/vendor/supabase/supabase.js"></script>
+  <script src="../js/config.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/bodega.js"></script>
+</body>
+</html>

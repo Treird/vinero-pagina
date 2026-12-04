@@ -11,6 +11,9 @@
 --    y para cambiar datos se le exige doble factor (aal2).
 --  · Los pedidos se conservan si el cliente borra su cuenta
 --    (obligación fiscal), pero quedan desvinculados de él.
+--  · Los pagos solo los marca como "pagados" el webhook de Stripe
+--    (Edge Function con clave de servicio), nunca el navegador.
+--  · Cada cambio de estado queda en admin_log (quién, cuándo, qué).
 -- =========================================================
 
 -- ---------- Perfiles ----------
@@ -29,6 +32,7 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.profiles add column if not exists email text;
 alter table public.profiles enable row level security;
 
 -- ¿Es el usuario actual de la bodega? (security definer: lee profiles sin pasar por RLS)
@@ -53,9 +57,10 @@ create policy "profiles: editar el propio" on public.profiles for update to auth
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  insert into public.profiles (id, full_name, lang, age_confirmed_at, marketing_opt_in)
+  insert into public.profiles (id, email, full_name, lang, age_confirmed_at, marketing_opt_in)
   values (
     new.id,
+    new.email,
     left(coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'), 120),
     case when new.raw_user_meta_data ->> 'lang' in ('it', 'es', 'en') then new.raw_user_meta_data ->> 'lang' else 'it' end,
     case when new.raw_user_meta_data ->> 'age_ok' = 'true' then now() end,
@@ -67,6 +72,17 @@ end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Si el usuario cambia de email, se actualiza también en su perfil
+create or replace function public.handle_user_email_change()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  update public.profiles set email = new.email where id = new.id;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_email_changed on auth.users;
+create trigger on_auth_user_email_changed after update of email on auth.users
+  for each row when (old.email is distinct from new.email) execute function public.handle_user_email_change();
 
 create or replace function public.touch_updated_at()
 returns trigger language plpgsql as $$ begin new.updated_at = now(); return new; end $$;
@@ -108,6 +124,15 @@ create table if not exists public.orders (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.orders add column if not exists customer_email text;
+alter table public.orders add column if not exists payment_status text not null default 'unpaid';
+alter table public.orders add column if not exists paid_at timestamptz;
+alter table public.orders add column if not exists stripe_session_id text;
+do $$ begin
+  alter table public.orders add constraint orders_payment_status_check check (payment_status in ('unpaid', 'paid', 'refunded'));
+exception when duplicate_object then null; end $$;
+create unique index if not exists orders_stripe_session_idx on public.orders (stripe_session_id) where stripe_session_id is not null;
+create index if not exists orders_user_idx on public.orders (user_id, created_at desc);
 alter table public.orders enable row level security;
 drop policy if exists "orders: ver los propios" on public.orders;
 create policy "orders: ver los propios" on public.orders for select to authenticated
@@ -146,9 +171,9 @@ begin
   if jsonb_array_length(v_items) = 0 then raise exception 'invalid items'; end if;
   v_ship := case when v_sub >= 150 then 0 else 12 end;
   v_code := 'SCP-' || upper(substr(md5(gen_random_uuid()::text), 1, 6));
-  insert into public.orders (code, user_id, items, subtotal, shipping, total,
+  insert into public.orders (code, user_id, customer_email, items, subtotal, shipping, total,
     ship_name, ship_phone, ship_street, ship_city, ship_zip, ship_country, notes)
-  values (v_code, v_uid, v_items, v_sub, v_ship, v_sub + v_ship,
+  values (v_code, v_uid, (select u.email from auth.users u where u.id = v_uid), v_items, v_sub, v_ship, v_sub + v_ship,
     left(p_ship ->> 'name', 120), left(p_ship ->> 'phone', 40), left(p_ship ->> 'street', 200),
     left(p_ship ->> 'city', 100), left(p_ship ->> 'zip', 20), left(p_ship ->> 'country', 60), left(p_ship ->> 'notes', 500));
   return query select v_code, v_sub + v_ship;
@@ -170,6 +195,7 @@ create table if not exists public.bookings (
   id uuid primary key default gen_random_uuid(),
   code text unique not null default ('VIS-' || upper(substr(md5(gen_random_uuid()::text), 1, 5))),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  customer_email text,
   experience text not null references public.experiences (id),
   visit_date date not null check (visit_date > current_date),
   visit_time text not null check (visit_time in ('10:30', '12:30', '15:00', '17:00')),
@@ -179,6 +205,8 @@ create table if not exists public.bookings (
   status text not null default 'requested' check (status in ('requested', 'confirmed', 'cancelled')),
   created_at timestamptz not null default now()
 );
+alter table public.bookings add column if not exists customer_email text;
+create index if not exists bookings_date_idx on public.bookings (visit_date);
 alter table public.bookings enable row level security;
 drop policy if exists "bookings: ver las propias" on public.bookings;
 create policy "bookings: ver las propias" on public.bookings for select to authenticated
@@ -195,6 +223,7 @@ create or replace function public.bookings_set_price()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
   select e.price * new.people into new.total from public.experiences e where e.id = new.experience;
+  select u.email into new.customer_email from auth.users u where u.id = new.user_id;
   new.status := 'requested';
   return new;
 end $$;
@@ -208,6 +237,7 @@ create table if not exists public.club_members (
   status text not null default 'pending' check (status in ('pending', 'active', 'cancelled')),
   created_at timestamptz not null default now()
 );
+alter table public.club_members add column if not exists customer_email text;
 alter table public.club_members enable row level security;
 drop policy if exists "club: ver el propio" on public.club_members;
 create policy "club: ver el propio" on public.club_members for select to authenticated
@@ -225,12 +255,71 @@ returns void language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'login required'; end if;
   -- los pedidos se conservan por obligación fiscal, sin vínculo con la persona
-  update public.orders set user_id = null where user_id = auth.uid();
+  update public.orders set user_id = null, customer_email = null where user_id = auth.uid();
   delete from auth.users where id = auth.uid();
 end $$;
 
+
+-- ---------- Registro de actividad (auditoría) ----------
+-- Cada cambio de estado de pedidos, visitas y socios queda guardado: quién, cuándo, de qué a qué.
+create table if not exists public.admin_log (
+  id bigint generated always as identity primary key,
+  at timestamptz not null default now(),
+  actor uuid,
+  actor_email text,
+  entity text not null,
+  entity_ref text not null,
+  field text not null,
+  old_value text,
+  new_value text
+);
+alter table public.admin_log enable row level security;
+drop policy if exists "admin_log: solo la bodega" on public.admin_log;
+create policy "admin_log: solo la bodega" on public.admin_log for select to authenticated using (public.is_winery());
+
+create or replace function public.log_status_change()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare
+  v_ref text := coalesce(to_jsonb(new) ->> 'code', to_jsonb(new) ->> 'customer_email', to_jsonb(new) ->> 'user_id');
+  v_email text := (select u.email from auth.users u where u.id = auth.uid());
+  f text;
+begin
+  foreach f in array tg_argv loop
+    if (to_jsonb(old) ->> f) is distinct from (to_jsonb(new) ->> f) then
+      insert into public.admin_log (actor, actor_email, entity, entity_ref, field, old_value, new_value)
+      values (auth.uid(), coalesce(v_email, 'sistema'), tg_table_name, v_ref, f, to_jsonb(old) ->> f, to_jsonb(new) ->> f);
+    end if;
+  end loop;
+  return new;
+end $$;
+drop trigger if exists orders_log on public.orders;
+create trigger orders_log after update on public.orders for each row execute function public.log_status_change('status', 'tracking_url', 'payment_status');
+drop trigger if exists bookings_log on public.bookings;
+create trigger bookings_log after update on public.bookings for each row execute function public.log_status_change('status');
+drop trigger if exists club_log on public.club_members;
+create trigger club_log after update on public.club_members for each row execute function public.log_status_change('tier', 'status');
+
+-- ---------- Estadísticas para el panel de la bodega ----------
+create or replace function public.winery_stats()
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.is_winery() then raise exception 'forbidden'; end if;
+  return jsonb_build_object(
+    'to_prepare', (select count(*) from public.orders where status in ('received', 'preparing')),
+    'unpaid', (select count(*) from public.orders where payment_status = 'unpaid' and status <> 'cancelled'),
+    'revenue_month', (select coalesce(sum(total), 0) from public.orders where payment_status = 'paid' and created_at >= date_trunc('month', now())),
+    'orders_month', (select count(*) from public.orders where created_at >= date_trunc('month', now())),
+    'visits_week', (select count(*) from public.bookings where status <> 'cancelled' and visit_date between current_date and current_date + 7),
+    'visits_requested', (select count(*) from public.bookings where status = 'requested'),
+    'club_pending', (select count(*) from public.club_members where status = 'pending'),
+    'club_active', (select count(*) from public.club_members where status = 'active'),
+    'customers', (select count(*) from public.profiles where role = 'customer')
+  );
+end $$;
+
 -- ---------- Permisos (la opción "Grant API access automatically" está desactivada) ----------
-revoke all on public.profiles, public.products, public.orders, public.experiences, public.bookings, public.club_members from anon, authenticated;
+revoke all on public.profiles, public.products, public.orders, public.experiences, public.bookings, public.club_members, public.admin_log from anon, authenticated;
+grant select on public.admin_log to authenticated;
 grant select on public.products, public.experiences to anon, authenticated;
 grant select on public.profiles to authenticated;
 grant update (full_name, phone, street, city, zip, country, lang, marketing_opt_in, age_confirmed_at) on public.profiles to authenticated;
@@ -242,9 +331,9 @@ grant select on public.club_members to authenticated;
 grant insert (tier) on public.club_members to authenticated;
 grant update (tier, status) on public.club_members to authenticated;
 
-revoke all on function public.place_order(jsonb, jsonb), public.delete_my_account(), public.is_winery(), public.has_mfa() from public, anon;
-grant execute on function public.place_order(jsonb, jsonb), public.delete_my_account(), public.is_winery(), public.has_mfa() to authenticated;
-revoke all on function public.handle_new_user(), public.bookings_set_price() from public, anon, authenticated;
+revoke all on function public.place_order(jsonb, jsonb), public.delete_my_account(), public.is_winery(), public.has_mfa(), public.winery_stats() from public, anon;
+grant execute on function public.place_order(jsonb, jsonb), public.delete_my_account(), public.is_winery(), public.has_mfa(), public.winery_stats() to authenticated;
+revoke all on function public.handle_new_user(), public.handle_user_email_change(), public.bookings_set_price(), public.log_status_change() from public, anon, authenticated;
 
 -- Un cliente no puede cambiar su propio "status" del club: solo la bodega
 create or replace function public.club_guard()
@@ -253,6 +342,9 @@ begin
   if not (public.is_winery() and public.has_mfa()) then
     if tg_op = 'INSERT' then new.status := 'pending';
     else new.status := old.status; end if;
+  end if;
+  if tg_op = 'INSERT' then
+    select u.email into new.customer_email from auth.users u where u.id = new.user_id;
   end if;
   return new;
 end $$;

@@ -5,18 +5,33 @@ conectada al proyecto Supabase **Scopone** (`qvrtelyfrymjwpuhldat`). Faltan esto
 Hazlos en orden.
 
 > Datos que **nunca** van en el código, en GitHub ni en un chat: la contraseña de la base de datos,
-> la clave secreta `sb_secret_…` y el *Client Secret* de Google. Solo se pegan en el panel de Supabase.
+> la clave secreta `sb_secret_…`, el *Client Secret* de Google, la clave secreta de Stripe (`sk_…`),
+> el secreto del webhook (`whsec_…`) y la clave secreta de Turnstile. Solo se pegan en los paneles.
+
+Para entender qué hay en la base de datos y dónde verlo: [GUIA-BASE-DE-DATOS.md](GUIA-BASE-DE-DATOS.md).
+
+| Paso | Qué activa | Tiempo |
+|---|---|---|
+| 1 | Tablas, reglas y funciones | 5 min |
+| 2–3 | Direcciones y seguridad del acceso | 5 min |
+| 4 | Continuar con Google | 10 min |
+| 5 | Correos con diseño Scopone en 3 idiomas | 10 min |
+| 6 | Acceso de la bodega al panel | 2 min |
+| 7 | CAPTCHA anti-robots (Turnstile) | 10 min |
+| 8 | Pagos reales con Stripe | 20 min |
 
 ---
 
 ## 1. Crear las tablas y las reglas de seguridad (5 min)
 
 1. Supabase → **SQL Editor** → **New query**.
-2. Copia todo el contenido de [`supabase/schema.sql`](supabase/schema.sql), pégalo y pulsa **Run**.
-3. Debe terminar con *Success*. Se puede volver a ejecutar sin problema si cambias algo.
+2. Abre [`supabase/schema.sql`](supabase/schema.sql) en GitHub, pulsa el botón **Copy raw file**, pégalo y pulsa **Run**.
+3. Debe terminar con *Success. No rows returned*. Se puede volver a ejecutar sin problema
+   (por ejemplo, cuando actualicemos el archivo): solo añade lo que falta.
 
-Crea: `profiles`, `products`, `orders`, `experiences`, `bookings`, `club_members`, con RLS activado
-y las funciones `place_order` (el precio lo calcula el servidor) y `delete_my_account` (derecho de supresión).
+Crea 7 tablas (`profiles`, `products`, `orders`, `experiences`, `bookings`, `club_members`, `admin_log`),
+con RLS activado, y las funciones `place_order`, `delete_my_account` y `winery_stats`.
+Comprueba que está todo en **Table Editor**.
 
 ## 2. Direcciones de la web (2 min)
 
@@ -39,8 +54,8 @@ Supabase → **Authentication → Sign In / Providers → Email**:
 
 Supabase → **Authentication → Multi-Factor**: deja **TOTP (App Authenticator)** activado.
 
-⚠️ **No actives todavía CAPTCHA** en *Attack Protection*: la web aún no envía el token y el acceso
-dejaría de funcionar. Lo añadimos en un paso posterior (Cloudflare Turnstile).
+⚠️ **No actives todavía CAPTCHA** en *Attack Protection*: primero hay que poner la clave pública en la web
+(paso 7). Si se activa antes, nadie podrá entrar.
 
 ## 4. "Continuar con Google" (10 min)
 
@@ -64,12 +79,27 @@ dejaría de funcionar. Lo añadimos en un paso posterior (Cloudflare Turnstile).
 
 Prueba: abre `https://treird.github.io/vinero-pagina/it/account.html` → **Continua con Google**.
 
-## 5. Correos en italiano y con remitente propio (cuando se publique)
+## 5. Correos con diseño Scopone (italiano, español e inglés)
 
-- El servidor de correo incluido en Supabase es **solo para pruebas** (envía muy pocos correos por hora).
-  Para la web real: **Authentication → Emails → SMTP Settings** con un servicio como Brevo o Resend
-  y una dirección de la bodega (`noreply@winescopone.com`).
-- **Authentication → Emails → Templates**: traduce al italiano *Confirm signup*, *Magic Link* y *Reset Password*.
+Las plantillas están en [`supabase/templates/`](supabase/templates/). Cada correo sale en el idioma que
+el cliente eligió al registrarse (italiano si entró con Google). Los enlaces funcionan aunque el cliente
+abra el correo en otro dispositivo.
+
+Supabase → **Authentication → Emails → Templates**. Para cada plantilla: pega el **asunto** y el
+contenido del archivo (botón *Copy raw file* en GitHub) en *Message body* → **Save**.
+
+| Plantilla en Supabase | Archivo | Asunto |
+|---|---|---|
+| Confirm signup | `confirmation.html` | Conferma il tuo account Scopone |
+| Magic Link | `magic_link.html` | Il tuo link di accesso a Scopone |
+| Reset Password | `recovery.html` | Scegli una nuova password per Scopone |
+| Change Email Address | `email_change.html` | Conferma il nuovo indirizzo email |
+| Reauthentication | `reauthentication.html` | Il tuo codice di verifica Scopone |
+
+**Remitente propio (antes de abrir la web al público):** el correo incluido en Supabase es solo para pruebas
+y envía muy pocos mensajes por hora. En **Authentication → Emails → SMTP Settings** conecta un servicio
+como Brevo o Resend con una dirección de la bodega, por ejemplo `noreply@winescopone.com`
+(el servicio te pedirá añadir unos registros DNS al dominio).
 
 ## 6. Dar acceso de bodega a una persona
 
@@ -82,6 +112,58 @@ where id = (select id from auth.users where email = 'info@winescopone.com');
 
 La bodega ve todos los pedidos, reservas y socios, pero para **cambiar** cualquier estado la base de datos
 le exige haber entrado con verificación en dos pasos (2FA). Que la active en *Il mio account → Sicurezza*.
+
+## 7. CAPTCHA contra robots (Cloudflare Turnstile)
+
+Protege el registro, el acceso y la recuperación de contraseña de bots y ataques de fuerza bruta.
+Es gratuito y no muestra puzles a las personas normales.
+
+1. Crea una cuenta en https://dash.cloudflare.com → **Turnstile** → **Add widget**.
+   - Nombre: `Scopone`. Dominios: `treird.github.io` (y luego `winescopone.com`). Modo: **Managed**.
+   - Te da una **Site Key** (pública, `0x4AAA…`) y una **Secret Key** (privada).
+2. Pásame la **Site Key** (o ponla tú en `js/config.js` → `turnstileSiteKey`) y súbela a GitHub.
+3. **Solo después**, en Supabase → **Authentication → Attack Protection** → activa *CAPTCHA protection*,
+   proveedor **Turnstile**, y pega la **Secret Key**.
+
+Si activas el paso 3 antes del 2, nadie podrá entrar ni registrarse.
+
+## 8. Pagos reales con Stripe
+
+Mientras `payments` sea `"demo"` en `js/config.js`, los pedidos se guardan pero no se cobran.
+
+**a) Cuenta de Stripe.** Regístrate en https://dashboard.stripe.com con los datos de la bodega
+(Partita IVA, IBAN). Empieza en **modo de prueba** (interruptor *Test mode*): nada se cobra de verdad.
+En **Developers → API keys** copia la **Secret key** (`sk_test_…`).
+
+**b) Desplegar las dos funciones.** Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**:
+
+| Nombre exacto | Archivo a pegar | Ajuste |
+|---|---|---|
+| `create-checkout` | [`supabase/functions/create-checkout/index.ts`](supabase/functions/create-checkout/index.ts) | Dejar *Verify JWT* activado |
+| `stripe-webhook` | [`supabase/functions/stripe-webhook/index.ts`](supabase/functions/stripe-webhook/index.ts) | **Desactivar** *Verify JWT* (Stripe no envía sesión de Supabase; la función comprueba la firma de Stripe) |
+
+**c) Avisos de Stripe (webhook).** Stripe → **Developers → Webhooks** → **Add endpoint**:
+- URL: `https://qvrtelyfrymjwpuhldat.supabase.co/functions/v1/stripe-webhook`
+- Eventos: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`
+- Copia el **Signing secret** (`whsec_…`).
+
+**d) Secretos.** Supabase → **Edge Functions → Secrets** → añade:
+
+| Nombre | Valor |
+|---|---|
+| `STRIPE_SECRET_KEY` | `sk_test_…` (luego `sk_live_…`) |
+| `STRIPE_WEBHOOK_SECRET` | `whsec_…` |
+| `SITE_URL` | `https://treird.github.io/vinero-pagina` |
+
+**e) Activar en la web:** en `js/config.js` pon `payments: "stripe"` (o pídemelo) y súbelo.
+
+**f) Probar:** compra con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier CVC.
+Al volver a la web el pedido pasa a **Pagato** en unos segundos, y en el panel de la bodega lo verás cobrado.
+Cuando todo funcione, repite b–d con las claves *live*.
+
+Cómo funciona por dentro: la web solo manda el código del pedido; la función `create-checkout` lee los
+importes de la base de datos y crea la página de pago en Stripe. Cuando Stripe cobra, llama a
+`stripe-webhook`, que comprueba la firma y que el importe coincide, y solo entonces marca el pedido como pagado.
 
 ---
 
@@ -97,9 +179,14 @@ le exige haber entrado con verificación en dos pasos (2FA). Que la active en *I
 | Acceso indebido al panel de la bodega | Cambios de estado solo con 2FA (`aal2`) |
 | Menores comprando vino | Confirmación de 18 años en el registro, comprobada por la base de datos al comprar |
 | RGPD | Descarga de datos (art. 15 y 20), borrado de cuenta (art. 17), pedidos conservados sin vínculo personal por obligación fiscal, datos alojados en la UE |
+| Robots y fuerza bruta | Cloudflare Turnstile + límites de intentos de Supabase |
+| Pagos falsos | Solo el webhook firmado por Stripe marca "pagado", y comprueba que el importe coincide |
+| Cambios sin rastro | Cada cambio de estado queda en `admin_log` con quién y cuándo |
 
-## Pendiente
-- CAPTCHA (Cloudflare Turnstile) en registro y acceso.
-- Pagos reales con Stripe: el pedido pasaría a "pagado" desde un webhook (Edge Function), no desde el navegador.
-- Panel de la bodega para gestionar pedidos, reservas y socios.
-- Firmar los acuerdos de encargado del tratamiento (DPA) con Supabase y Google, y revisión legal de la política.
+## Trámites legales (no son código)
+- **Acuerdos de encargado del tratamiento (DPA, art. 28 RGPD):** Supabase (Dashboard → Organization →
+  *Legal Documents*), Google Cloud (*Cloud Data Processing Addendum*, se acepta en la consola) y Stripe
+  (incluido en sus condiciones). Guarda una copia de cada uno.
+- **Registro de actividades de tratamiento** de la bodega: añadir "clientes de la tienda online", "reservas" y "club".
+- **Revisión legal** de la política de privacidad y cookies (`cookie.html`) y de las condiciones de venta.
+- **Venta de alcohol a distancia:** impuestos especiales (*accise*) del país de destino y verificación de edad en la entrega.

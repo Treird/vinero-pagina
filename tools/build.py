@@ -6,7 +6,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from strings import S
 from strings2 import S2, S2_OVERRIDE
 from strings3 import S3
-S = dict(S); S.update(S2); S.update(S2_OVERRIDE); S.update(S3)
+from strings4 import S4
+S = dict(S); S.update(S2); S.update(S2_OVERRIDE); S.update(S3); S.update(S4)
 
 OUT = os.path.dirname(HERE)
 BASE = "https://treird.github.io/vinero-pagina/"
@@ -594,7 +595,8 @@ page("checkout.html", "checkout",
           <div class="field"><label for="c-notes">{{{{co.notes}}}}</label><textarea id="c-notes" name="notes" rows="3"></textarea></div>
           <label class="check"><input type="checkbox" name="age" required> <span>{{{{co.age}}}}</span></label>
           <div class="notice" data-auth-note hidden></div>
-          <div class="notice"><p>{{{{co.proto}}}}</p></div>
+          <div class="notice" data-pay-note hidden><p>{{{{pay.secure}}}}</p></div>
+          <div class="notice" data-proto-note><p>{{{{co.proto}}}}</p></div>
           <button class="btn" type="submit">{{{{co.submit}}}}</button>
         </form>
         <aside class="summary" id="summary" aria-label="[[co.summaryLabel]]"></aside>
@@ -681,6 +683,8 @@ page("cookie.html", "cookie", page_hero("pol.crumb", "pol.h1", "pol.sub", emblem
         <div class="table-wrap"><table class="table"><thead><tr><th>{{{{pol.th.name}}}}</th><th>{{{{pol.th.purpose}}}}</th><th>{{{{pol.th.duration}}}}</th></tr></thead><tbody>{rows_html}</tbody></table></div>
         <h2>{{{{pol.h.account}}}}</h2>
         <p>{{{{pol.account.p}}}}</p>
+        <h2>{{{{pol.h.pay}}}}</h2>
+        <p>{{{{pol.pay.p}}}}</p>
         <h2>{{{{pol.h.ext}}}}</h2>
         <p>{{{{pol.ext.p}}}}</p>
         <h2>{{{{pol.h.change}}}}</h2>
@@ -724,6 +728,7 @@ page("account.html", "account", page_hero("ac.crumb", "ac.h1", "ac.sub", emblem=
             <form class="form" data-form="login" novalidate>
               <div class="field"><label for="l-email">{{ac.email}}</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
               <div class="field"><label for="l-pw">{{ac.password}}</label><input id="l-pw" name="password" type="password" autocomplete="current-password" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">{{ac.login}}</button>
               <div class="auth__links"><button type="button" class="linkbtn" data-go="forgot">{{ac.forgot}}</button><button type="button" class="linkbtn" data-magic>{{ac.magic}}</button></div>
             </form>
@@ -736,12 +741,14 @@ page("account.html", "account", page_hero("ac.crumb", "ac.h1", "ac.sub", emblem=
               <label class="check"><input type="checkbox" name="age" required> <span>{{ac.age}}</span></label>
               <label class="check"><input type="checkbox" name="marketing"> <span>{{ac.marketing}}</span></label>
               <p class="small muted">{{ac.privacyNote}}</p>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">{{ac.signup}}</button>
             </form>
 
             <form class="form" data-form="forgot" novalidate hidden>
               <h2>{{ac.forgotH}}</h2><p class="muted">{{ac.forgotP}}</p>
               <div class="field"><label for="f-email">{{ac.email}}</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">{{ac.sendLink}}</button>
               <button type="button" class="linkbtn" data-go="login">{{ac.back}}</button>
             </form>
@@ -769,7 +776,7 @@ page("account.html", "account", page_hero("ac.crumb", "ac.h1", "ac.sub", emblem=
         <div class="dash" data-view="dash" hidden>
           <div class="dash__head">
             <h2 data-hello></h2>
-            <button type="button" class="btn btn--ghost btn--sm" data-logout>{{ac.logout}}</button>
+            <div class="btn-row"><a class="btn btn--gold btn--sm" href="bodega.html" data-winery-link hidden>{{ac.winery}}</a><button type="button" class="btn btn--ghost btn--sm" data-logout>{{ac.logout}}</button></div>
           </div>
           <div class="notice" data-age-banner hidden><p>{{ac.ageMissing}}</p><button type="button" class="btn btn--sm" data-age-confirm>{{ac.ageConfirm}}</button></div>
           <nav class="dash__nav" aria-label="[[ac.h1]]">
@@ -835,6 +842,37 @@ page("account.html", "account", page_hero("ac.crumb", "ac.h1", "ac.sub", emblem=
         </div>
       </div>
     </section>""", scripts=AUTH + ["account.js"])
+
+
+# ================= PANEL DE LA BODEGA =================
+page("bodega.html", "bodega", page_hero("bo.crumb", "bo.h1", "bo.sub", emblem=False) + """
+    <section class="section section--tight-top">
+      <div class="wrap" data-bodega>
+        <p class="muted" data-bview="loading">{{ac.loading}}</p>
+        <div class="notice" data-bview="login" hidden><p>{{bo.login}}</p><a class="btn btn--sm" href="account.html">{{ac.login}}</a></div>
+        <div class="notice notice--err" data-bview="forbidden" hidden><p>{{bo.forbidden}}</p><p class="small muted">{{bo.noWinery}}</p></div>
+        <div data-bview="panel" hidden>
+          <div class="notice" data-mfa-warn hidden><p>{{bo.mfa}}</p></div>
+          <div class="kpis" data-kpis></div>
+          <div class="bo-tabs" role="tablist">
+            <button type="button" role="tab" data-btab="orders" aria-selected="true">{{bo.t.orders}}</button>
+            <button type="button" role="tab" data-btab="visits" aria-selected="false">{{bo.t.visits}}</button>
+            <button type="button" role="tab" data-btab="club" aria-selected="false">{{bo.t.club}}</button>
+            <button type="button" role="tab" data-btab="log" aria-selected="false">{{bo.t.log}}</button>
+          </div>
+          <div class="bo-tools">
+            <label class="sr-only" for="bo-q">{{bo.search}}</label><input id="bo-q" type="search" placeholder="[[bo.search]]" data-bq>
+            <label class="sr-only" for="bo-f">{{bo.filter}}</label><select id="bo-f" data-bf></select>
+            <button type="button" class="btn btn--ghost btn--sm" data-brefresh>{{bo.refresh}}</button>
+            <button type="button" class="btn btn--ghost btn--sm" data-bexport>{{bo.export}}</button>
+          </div>
+          <div data-bpanel="orders"></div>
+          <div data-bpanel="visits" hidden></div>
+          <div data-bpanel="club" hidden></div>
+          <div data-bpanel="log" hidden></div>
+        </div>
+      </div>
+    </section>""", scripts=AUTH + ["bodega.js"])
 
 # ================= RAÍZ: redirección =================
 with open(f"{OUT}/index.html", "w", encoding="utf-8") as f:

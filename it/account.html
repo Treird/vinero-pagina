@@ -57,6 +57,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
             <form class="form" data-form="login" novalidate>
               <div class="field"><label for="l-email">Email</label><input id="l-email" name="email" type="email" autocomplete="email" required></div>
               <div class="field"><label for="l-pw">Password</label><input id="l-pw" name="password" type="password" autocomplete="current-password" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Accedi</button>
               <div class="auth__links"><button type="button" class="linkbtn" data-go="forgot">Password dimenticata?</button><button type="button" class="linkbtn" data-magic>Ricevi un link di accesso via email</button></div>
             </form>
@@ -69,12 +70,14 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
               <label class="check"><input type="checkbox" name="age" required> <span>Ho almeno 18 anni (necessario per acquistare vino)</span></label>
               <label class="check"><input type="checkbox" name="marketing"> <span>Voglio ricevere notizie dalla tenuta e le nuove annate (facoltativo)</span></label>
               <p class="small muted">Creando l’account accetti il trattamento dei dati descritto nell’<a href="cookie.html">informativa privacy</a>.</p>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Crea account</button>
             </form>
 
             <form class="form" data-form="forgot" novalidate hidden>
               <h2>Recupera la password</h2><p class="muted">Ti mandiamo un link per sceglierne una nuova.</p>
               <div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+              <div class="captcha" data-captcha></div>
               <button class="btn" type="submit">Invia il link</button>
               <button type="button" class="linkbtn" data-go="login">Torna all’accesso</button>
             </form>
@@ -102,7 +105,7 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
         <div class="dash" data-view="dash" hidden>
           <div class="dash__head">
             <h2 data-hello></h2>
-            <button type="button" class="btn btn--ghost btn--sm" data-logout>Esci</button>
+            <div class="btn-row"><a class="btn btn--gold btn--sm" href="bodega.html" data-winery-link hidden>Pannello della cantina</a><button type="button" class="btn btn--ghost btn--sm" data-logout>Esci</button></div>
           </div>
           <div class="notice" data-age-banner hidden><p>Conferma di avere almeno 18 anni per poter acquistare vino.</p><button type="button" class="btn btn--sm" data-age-confirm>Confermo: ho 18 anni o più</button></div>
           <nav class="dash__nav" aria-label="Il mio account">

@@ -1,0 +1,14 @@
+<!-- Plantilla de Supabase: reauthentication. Asunto sugerido: «Il tuo codice di verifica Scopone» -->
+<div style="background:#F1ECE6;padding:32px 12px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;margin:0 auto;background:#FBFAF8;border-radius:8px;overflow:hidden">
+    <tr><td style="background:#3A271C;padding:26px 32px;text-align:center">
+      <div style="font-family:Georgia,'Bodoni 72',serif;font-size:24px;letter-spacing:8px;color:#FBFAF8">SCOPONE</div>
+      <div style="font-family:Georgia,serif;font-style:italic;font-size:13px;letter-spacing:3px;color:#D8CCBF;margin-top:6px">Montalcino</div>
+    </td></tr>
+    <tr><td style="padding:36px 32px 28px">{{ $lang := "it" }}{{ with .Data }}{{ with .lang }}{{ $lang = printf "%v" . }}{{ end }}{{ end }}{{ if eq $lang "es" }}<h1 style="font-family:Georgia,'Bodoni 72',serif;font-weight:normal;font-size:28px;color:#3A271C;margin:0 0 16px">Código de verificación</h1><p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#22180F;margin:0">Usa este código para confirmar la operación en tu cuenta de Scopone:</p><p style="font-family:Georgia,serif;font-size:34px;letter-spacing:8px;color:#3A271C;margin:24px 0">{{ .Token }}</p><p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#6F6157;margin:0">Si no has sido tú, cambia la contraseña desde tu cuenta.</p>{{ else if eq $lang "en" }}<h1 style="font-family:Georgia,'Bodoni 72',serif;font-weight:normal;font-size:28px;color:#3A271C;margin:0 0 16px">Verification code</h1><p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#22180F;margin:0">Use this code to confirm the action on your Scopone account:</p><p style="font-family:Georgia,serif;font-size:34px;letter-spacing:8px;color:#3A271C;margin:24px 0">{{ .Token }}</p><p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#6F6157;margin:0">If this was not you, change your password from your account.</p>{{ else }}<h1 style="font-family:Georgia,'Bodoni 72',serif;font-weight:normal;font-size:28px;color:#3A271C;margin:0 0 16px">Codice di verifica</h1><p style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#22180F;margin:0">Usa questo codice per confermare l’operazione sul tuo account Scopone:</p><p style="font-family:Georgia,serif;font-size:34px;letter-spacing:8px;color:#3A271C;margin:24px 0">{{ .Token }}</p><p style="font-family:Arial,sans-serif;font-size:13px;line-height:1.6;color:#6F6157;margin:0">Se non sei stato tu, cambia la password dal tuo account.</p>{{ end }}</td></tr>
+    <tr><td style="padding:18px 32px 26px;border-top:1px solid #DDD3C8;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#6F6157">
+      Scopone Società Agricola, Località Podere Scopone 180, 53024 Montalcino (SI)<br>
+      <a href="mailto:info@winescopone.com" style="color:#6B4730">info@winescopone.com</a>
+    </td></tr>
+  </table>
+</div>

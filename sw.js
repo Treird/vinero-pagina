@@ -2,7 +2,7 @@
    Páginas: primero la red, si falla la copia guardada.
    CSS, JS, fuentes e imágenes: la copia guardada y se actualiza en segundo plano.
    Nada de terceros (mapa, tiempo) se guarda. */
-const CACHE = "scopone-v4";
+const CACHE = "scopone-v5";
 const CORE = [
   "./", "./it/index.html", "./es/index.html", "./en/index.html",
   "./css/style.css", "./css/features.css",

@@ -81,9 +81,10 @@
 
   $('[data-form="login"]').addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target; if (!valid(f)) return;
+    const captchaToken = A.captchaToken(f); if (captchaToken === null) return msg(t("ac.captcha"));
     busy(f, true);
-    const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-    busy(f, false);
+    const { error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value, options: { captchaToken } });
+    busy(f, false); A.resetCaptcha(f);
     if (error) return msg(errText(error));
     f.reset(); route();
   });
@@ -91,7 +92,9 @@
   $("[data-magic]").addEventListener("click", async () => {
     const f = $('[data-form="login"]'); const email = f.email;
     if (!email.checkValidity() || !email.value) { email.focus(); email.reportValidity(); return; }
-    await sb.auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: false, emailRedirectTo: A.accountUrl() } });
+    const captchaToken = A.captchaToken(f); if (captchaToken === null) return msg(t("ac.captcha"));
+    await sb.auth.signInWithOtp({ email: email.value.trim(), options: { shouldCreateUser: false, emailRedirectTo: A.accountUrl(), captchaToken } });
+    A.resetCaptcha(f);
     msg(t("ac.checkEmailLogin"), "ok"); // mismo mensaje exista o no la cuenta
   });
 
@@ -99,12 +102,13 @@
     e.preventDefault(); const f = e.target;
     if (!f.age.checked) { msg(t("ac.err.age")); f.age.focus(); return; }
     if (!valid(f)) return;
+    const captchaToken = A.captchaToken(f); if (captchaToken === null) return msg(t("ac.captcha"));
     busy(f, true);
     const { error } = await sb.auth.signUp({
       email: f.email.value.trim(), password: f.password.value,
-      options: { emailRedirectTo: A.accountUrl(), data: { full_name: f.name.value.trim(), lang: window.Scopone.lang(), age_ok: "true", marketing: String(f.marketing.checked) } }
+      options: { emailRedirectTo: A.accountUrl(), captchaToken, data: { full_name: f.name.value.trim(), lang: window.Scopone.lang(), age_ok: "true", marketing: String(f.marketing.checked) } }
     });
-    busy(f, false);
+    busy(f, false); A.resetCaptcha(f);
     if (error && (error.code === "weak_password" || error.status === 429 || (error.message || "").toLowerCase().includes("password"))) return msg(errText(error));
     f.reset(); meter.style.width = "0"; pwLabel.textContent = t("ac.pwHint");
     msg(t("ac.checkEmail"), "ok"); // no revelamos si el email ya estaba registrado
@@ -112,9 +116,10 @@
 
   $('[data-form="forgot"]').addEventListener("submit", async (e) => {
     e.preventDefault(); const f = e.target; if (!valid(f)) return;
+    const captchaToken = A.captchaToken(f); if (captchaToken === null) return msg(t("ac.captcha"));
     busy(f, true);
-    await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: A.accountUrl() });
-    busy(f, false); msg(t("ac.checkEmailReset"), "ok");
+    await sb.auth.resetPasswordForEmail(f.email.value.trim(), { redirectTo: A.accountUrl(), captchaToken });
+    busy(f, false); A.resetCaptcha(f); msg(t("ac.checkEmailReset"), "ok");
   });
 
   $('[data-form="reset"]').addEventListener("submit", async (e) => {
@@ -146,14 +151,14 @@
 
   async function renderLists() {
     const [o, b, c] = await Promise.all([
-      sb.from("orders").select("code,status,total,items,created_at,tracking_url").order("created_at", { ascending: false }),
+      sb.from("orders").select("code,status,payment_status,total,items,created_at,tracking_url").order("created_at", { ascending: false }),
       sb.from("bookings").select("code,experience,visit_date,visit_time,people,total,status").order("visit_date", { ascending: false }),
       sb.from("club_members").select("tier,status,created_at").maybeSingle()
     ]);
     const orders = o.data || [], visits = b.data || [], club = c.data;
     $('[data-list="orders"]').innerHTML = orders.length ? `<ul class="rows">${orders.map((x) => `
       <li class="row"><div><b>${escape(x.code)}</b><span class="muted">${fmtDate(x.created_at)}</span><small>${x.items.map((i) => `${i.qty} × ${escape(i.name)}`).join(", ")}</small></div>
-        <div class="row__end">${statusPill(x.status)}<strong>${euro(x.total)}</strong><a class="link-more" href="pedido.html?codigo=${encodeURIComponent(x.code)}">${t("ac.track")}</a></div></li>`).join("")}</ul>`
+        <div class="row__end"><span class="pill pill--pay-${escape(x.payment_status)}">${t("pay." + x.payment_status)}</span>${statusPill(x.status)}<strong>${euro(x.total)}</strong><a class="link-more" href="pedido.html?codigo=${encodeURIComponent(x.code)}">${t("ac.track")}</a></div></li>`).join("")}</ul>`
       : empty(t("ac.noOrders"), "tienda.html", t("ac.goShop"));
     const expName = { visita: "hosp.o1.h", brunello: "hosp.o2.h", gruppi: "hosp.o3.h" };
     $('[data-list="visits"]').innerHTML = visits.length ? `<ul class="rows">${visits.map((v) => `
@@ -194,6 +199,7 @@
     $("[data-hello]").textContent = t("ac.hello", { x: A.displayName(state.user, state.profile).split(" ")[0] });
     $("[data-delete-label]").textContent = t("ac.deleteType", { x: t("ac.deleteWord") });
     fillProfile();
+    $("[data-winery-link]").hidden = !(state.profile && state.profile.role === "winery");
     await Promise.all([renderLists(), renderSecurity()]);
   }
 
@@ -293,8 +299,21 @@
 
   // errores devueltos en la URL (p. ej. enlace caducado o proveedor no activado)
   const params = new URLSearchParams(location.search + "&" + location.hash.replace(/^#/, ""));
-  const urlErr = params.get("error_description") || params.get("error");
-  route().then(() => {
+  let urlErr = params.get("error_description") || params.get("error");
+
+  // Enlaces de los correos (plantillas propias): ?token_hash=…&type=email|recovery|email_change
+  async function fromEmailLink() {
+    const th = params.get("token_hash"), type = params.get("type");
+    if (!th || !["email", "recovery", "email_change", "signup", "magiclink", "invite"].includes(type)) return;
+    history.replaceState(null, "", location.pathname);
+    const { error } = await sb.auth.verifyOtp({ token_hash: th, type });
+    if (error) { urlErr = "link"; return; }
+    if (type === "recovery") recovering = true;
+  }
+
+  A.mountCaptchas(root);
+  fromEmailLink().then(route).then(() => {
+    if (recovering) { show("auth"); showForm("reset"); }
     if (urlErr) { show("auth"); showForm("login"); msg(/provider/i.test(urlErr) ? t("ac.err.google") : t("ac.err.generic")); history.replaceState(null, "", location.pathname); }
   });
 })();

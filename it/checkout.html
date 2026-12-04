@@ -57,7 +57,8 @@ if(t!=="day"&&t!=="night"){var h=+new Intl.DateTimeFormat("en-GB",{timeZone:"Eur
           <div class="field"><label for="c-notes">Note per la consegna (facoltative)</label><textarea id="c-notes" name="notes" rows="3"></textarea></div>
           <label class="check"><input type="checkbox" name="age" required> <span>Confermo di avere almeno 18 anni e accetto le condizioni di vendita.</span></label>
           <div class="notice" data-auth-note hidden></div>
-          <div class="notice"><p>Prototipo: confermando non viene addebitato nulla. Il pagamento con carta sarà collegato nella versione finale.</p></div>
+          <div class="notice" data-pay-note hidden><p>Pagamento con carta tramite Stripe: i dati della carta non passano mai da questo sito.</p></div>
+          <div class="notice" data-proto-note><p>Prototipo: confermando non viene addebitato nulla. Il pagamento con carta sarà collegato nella versione finale.</p></div>
           <button class="btn" type="submit">Conferma ordine</button>
         </form>
         <aside class="summary" id="summary" aria-label="Riepilogo dell’ordine"></aside>

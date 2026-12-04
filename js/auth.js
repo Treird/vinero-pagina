@@ -31,8 +31,53 @@
     }
   }
 
+  /* ---------- CAPTCHA (Cloudflare Turnstile) ---------- */
+  const widgets = new Map();
+  let tsLoading = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve();
+    if (tsLoading) return tsLoading;
+    tsLoading = new Promise((res, rej) => {
+      window.__tsReady = res;
+      const s = document.createElement("script");
+      s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=__tsReady";
+      s.async = true; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+    return tsLoading;
+  }
+  async function mountCaptchas(root) {
+    if (!cfg.turnstileSiteKey) return;
+    await loadTurnstile();
+    (root || document).querySelectorAll("[data-captcha]").forEach((el) => {
+      if (widgets.has(el)) return;
+      const id = window.turnstile.render(el, {
+        sitekey: cfg.turnstileSiteKey,
+        language: document.documentElement.lang,
+        theme: document.documentElement.dataset.theme === "night" ? "dark" : "light",
+        size: "flexible"
+      });
+      widgets.set(el, id);
+    });
+  }
+  // Devuelve el token del CAPTCHA del formulario (o undefined si no hay CAPTCHA configurado)
+  function captchaToken(form) {
+    if (!cfg.turnstileSiteKey || !window.turnstile) return undefined;
+    const el = form.querySelector("[data-captcha]");
+    const id = el && widgets.get(el);
+    return id !== undefined ? (window.turnstile.getResponse(id) || null) : undefined;
+  }
+  function resetCaptcha(form) {
+    const el = form && form.querySelector("[data-captcha]");
+    const id = el && widgets.get(el);
+    if (id !== undefined && window.turnstile) window.turnstile.reset(id);
+  }
+
   const api = {
     client,
+    captchaEnabled: !!cfg.turnstileSiteKey,
+    mountCaptchas, captchaToken, resetCaptcha,
+    payments: cfg.payments === "stripe" ? "stripe" : "demo",
     accountUrl,
     ready: load(),
     refresh() { api.ready = load(); return api.ready; },
