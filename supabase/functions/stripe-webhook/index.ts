@@ -47,12 +47,15 @@ function json(req: Request, body: unknown, status = 200): Response {
 }
 // ---------------------------------------------------------
 
-const stripe = new Stripe(STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() });
+// Stripe y el cliente de servicio se crean solo si hay claves: sin ellas responde 503 en vez de romperse.
+const ready = Boolean(STRIPE_SECRET_KEY && STRIPE_WEBHOOK_SECRET && SUPABASE_SERVICE);
+const stripe = ready ? new Stripe(STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() }) : null!;
 const crypto = Stripe.createSubtleCryptoProvider();
-const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE, { auth: { persistSession: false } });
+const admin = ready ? createClient(SUPABASE_URL, SUPABASE_SERVICE, { auth: { persistSession: false } }) : null!;
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("method not allowed", { status: 405 });
+  if (!ready) return new Response("payments not configured", { status: 503 });
   const signature = req.headers.get("stripe-signature");
   const payload = await req.text();
   let event: Stripe.Event;

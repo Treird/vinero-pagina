@@ -46,13 +46,14 @@ function json(req: Request, body: unknown, status = 200): Response {
 }
 // ---------------------------------------------------------
 
-const stripe = new Stripe(STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() });
+// Stripe se crea solo si hay clave: sin ella la función responde "payments_not_configured" en vez de romperse.
+const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY, { httpClient: Stripe.createFetchHttpClient() }) : null;
 const SHIPPING = { it: "Spedizione", es: "Envío", en: "Shipping" } as const;
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "method_not_allowed" }, 405);
-  if (!STRIPE_SECRET_KEY) return json(req, { error: "payments_not_configured" }, 503);
+  if (!stripe || !SUPABASE_SERVICE) return json(req, { error: "payments_not_configured" }, 503);
 
   // 1. ¿Quién pide? Validamos su sesión con Supabase Auth
   const authHeader = req.headers.get("Authorization") ?? "";
