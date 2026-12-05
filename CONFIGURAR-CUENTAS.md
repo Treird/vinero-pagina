@@ -10,6 +10,19 @@ Hazlos en orden.
 
 Para entender qué hay en la base de datos y dónde verlo: [GUIA-BASE-DE-DATOS.md](GUIA-BASE-DE-DATOS.md).
 
+### Estado (5 de diciembre de 2026)
+
+| Paso | Estado |
+|---|---|
+| 1. Tablas, reglas y funciones | Hecho y comprobado |
+| 2. Direcciones de la web | Hecho |
+| 3. Seguridad del acceso | Hecho (la protección contra contraseñas filtradas solo existe en el plan Pro) |
+| 4. Google | Pendiente: necesita tu cuenta de Google Cloud |
+| 5. Correos con diseño Scopone | Pendiente: Supabase solo deja editarlos después de conectar un remitente propio (SMTP) |
+| 6. Acceso de bodega | Pendiente: cuando tengas tu usuario creado |
+| 7. CAPTCHA | Pendiente: necesita tu cuenta de Cloudflare |
+| 8. Stripe | Funciones `create-checkout` y `stripe-webhook` ya desplegadas, con *Verify JWT* desactivado. Responden 503 hasta que pongas los secretos de Stripe |
+
 | Paso | Qué activa | Tiempo |
 |---|---|---|
 | 1 | Tablas, reglas y funciones | 5 min |
@@ -85,7 +98,11 @@ Las plantillas están en [`supabase/templates/`](supabase/templates/). Cada corr
 el cliente eligió al registrarse (italiano si entró con Google). Los enlaces funcionan aunque el cliente
 abra el correo en otro dispositivo.
 
-Supabase → **Authentication → Emails → Templates**. Para cada plantilla: pega el **asunto** y el
+**Primero el remitente propio.** Supabase solo deja editar las plantillas cuando hay un SMTP propio
+conectado (ver el párrafo al final de esta sección). Mientras tanto se envían los correos estándar en inglés,
+y la página de cuenta también los entiende.
+
+Después, Supabase → **Authentication → Emails → Templates**. Para cada plantilla: pega el **asunto** y el
 contenido del archivo (botón *Copy raw file* en GitHub) en *Message body* → **Save**.
 
 | Plantilla en Supabase | Archivo | Asunto |
